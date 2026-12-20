@@ -40,6 +40,10 @@
   --sign-bg: #1E5631;
   --sign-ink: #FFFFFF;
   --sign-sub: #DCEBDD;
+  /* 시간표 예상 배지 (실시간 초록 배지와 뚜렷이 구분되는 파랑 계열) */
+  --sched-bg: #E8EDF7;
+  --sched-ink: #2C4A7C;
+  --sched-line: #C5D3EA;
   --radius: 20px;
   --radius-s: 12px;
 }
@@ -65,6 +69,9 @@
     --sign-bg: #236B3D;
     --sign-ink: #FFFFFF;
     --sign-sub: #D6EADB;
+    --sched-bg: rgb(124 168 255 / .16);
+    --sched-ink: #9FC0FF;
+    --sched-line: rgb(124 168 255 / .35);
   }
 }
 * { box-sizing: border-box; }
@@ -483,6 +490,72 @@ a { color: inherit; }
 }
 .leaflet-popup-content .popup-go { min-height: 36px; }
 
+/* ── 정류장 상세: 남은 버스 · 전체 시간표 탭 / 큰 시각 / 출처 배지 / 접기 ── */
+.stop-tabs {
+  display: flex; gap: 6px; margin: 10px 0 8px; padding: 4px;
+  border-radius: 14px; background: var(--fill);
+}
+.stop-tab {
+  flex: 1 1 0; min-height: 48px; padding: 0 8px; border-radius: 10px;
+  background: transparent; color: var(--quiet);
+  font-size: 15px; font-weight: 800; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.stop-tab:active { transform: scale(.98); }
+.stop-tab.on { background: var(--card); color: var(--text); box-shadow: 0 1px 5px rgb(0 0 0 / .16); }
+.stop-tab .cnt { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.stop-tab.on .cnt { color: var(--key); }
+.all-tt-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 8px 2px 6px; font-size: 13.5px; font-weight: 800; }
+.all-tt-head span { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+.night-note { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--radius-s); background: var(--amber-bg); color: var(--amber); font-size: 13.5px; font-weight: 700; }
+
+.stoprow .stopbtn { min-height: 82px; padding: 10px 14px; gap: 12px; }
+.stopbtn .rbody { flex: 1 1 auto; min-width: 0; gap: 3px; }
+.stopbtn .stop-dir { font-size: 18px; font-weight: 800; color: var(--text); white-space: normal; line-height: 1.25; overflow: visible; }
+.stopbtn .stop-dir b { font-weight: 800; }
+.stopbtn .stop-meta { display: flex; align-items: center; gap: 5px 8px; flex-wrap: wrap; font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+.stopbtn .stop-meta .to-pass { white-space: nowrap; }
+.stopbtn .stop-when { min-width: 96px; gap: 2px; }
+.stop-eta { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.stop-eta b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
+.stop-eta.live b { color: var(--green); }
+.eta-when { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.eta-when.next { color: var(--green); font-weight: 800; }
+.eta-when.done { color: var(--faint); }
+.src-badge {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+}
+.src-badge.live { background: var(--green-bg); color: var(--green); }
+.src-badge.live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.src-badge.sched { background: var(--sched-bg); color: var(--sched-ink); box-shadow: inset 0 0 0 1px var(--sched-line); }
+.stoprow.ended .busbtn { opacity: .62; }
+.stoprow.ended .stop-dir { font-weight: 700; }
+
+.tech-details {
+  margin: 14px 0 4px; border-radius: var(--radius-s);
+  background: var(--card); border: 1px solid var(--fill-2);
+}
+.tech-details > summary {
+  cursor: pointer; list-style: none; min-height: 48px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700; color: var(--quiet);
+}
+.tech-details > summary::-webkit-details-marker { display: none; }
+.tech-details > summary::after {
+  content: '▾'; margin-left: auto; font-size: 12px; color: var(--quiet); transition: transform 150ms;
+}
+.tech-details[open] > summary::after { transform: rotate(180deg); }
+.tech-body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.6; color: var(--quiet); }
+.tech-body p { margin: 0; }
+.tech-body b { color: var(--text); font-weight: 800; }
+.tech-body .group-note { margin: 0; background: var(--fill); padding: 8px 10px; border-radius: 10px; }
+.term-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.term-list li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.term-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 11px; font-weight: 700; white-space: nowrap; }
+
 /* ── 어르신용 큰 글씨 모드 ──────────────────── */
 html.bigtext body { font-size: 18.5px; line-height: 1.6; }
 html.bigtext .top h1 { font-size: 25px; }
@@ -538,6 +611,19 @@ html.bigtext .cmp-legend .lg { font-size: 14.5px; }
 html.bigtext .busbtn .tag, html.bigtext .xfer-leg .tag { white-space: normal; text-align: right; }
 html.bigtext .busbtn .rt-wrap, html.bigtext .xfer-leg .rt-wrap { flex: 0 1 auto; min-width: 0; }
 html.bigtext .panel { overflow-x: hidden; }
+html.bigtext .stop-tab { font-size: 17.5px; min-height: 54px; }
+html.bigtext .stop-tab .cnt { font-size: 14px; }
+html.bigtext .stoprow .stopbtn { min-height: 96px; }
+html.bigtext .stopbtn .stop-dir { font-size: 22px; }
+html.bigtext .stop-eta { font-size: 15px; }
+html.bigtext .stop-eta b { font-size: 30px; }
+html.bigtext .eta-when { font-size: 15px; }
+html.bigtext .src-badge { font-size: 14px; padding: 3px 10px; }
+html.bigtext .stopbtn .stop-meta { font-size: 14.5px; }
+html.bigtext .all-tt-head { font-size: 16px; }
+html.bigtext .all-tt-head span, html.bigtext .night-note { font-size: 15px; }
+html.bigtext .tech-details > summary { font-size: 16px; min-height: 54px; }
+html.bigtext .tech-body { font-size: 14.5px; }
 
 /* ── 앱처럼 쓰기(홈 화면에 추가) ───────────── */
 .install-bar {
@@ -985,6 +1071,26 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     return -1;
   }
   function passEstText(mins) { return mins == null ? '' : '약 ' + fmtHM(mins) + ' 통과 예상'; }
+  // 정류장 상세의 '방면' 라벨: 일반 노선은 종점(r.end), 순환 노선(기점=종점)은
+  // 현재 정류장에서 가장 먼 정류장을 그 버스가 향하는 곳으로 보여준다.
+  function stopDirectionName(r, idx, here) {
+    if (!r) return '';
+    if (r.start === r.end) {
+      var st = (idx >= 0 && r.stops[idx]) ? r.stops[idx] : here;
+      if (st && st.lat && st.lng) {
+        var far = null, fd = -1;
+        for (var i = 0; i < r.stops.length; i++) {
+          var x = r.stops[i];
+          if (!x.lat || !x.lng) continue;
+          var d = haversine(st.lat, st.lng, x.lat, x.lng);
+          if (d > fd) { fd = d; far = x; }
+        }
+        if (far && normName(far.name) !== normName(st.name)) return far.name;
+      }
+      return '순환';
+    }
+    return r.end || '';
+  }
   function firstLastBanner(times, now) {
     var valid = times.filter(function (t) { return t != null; }).sort(function (a, b) { return a - b; });
     if (!valid.length) return '';
@@ -1416,7 +1522,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     if (!s) return;
     state.curRoute = null;
     state.rt = null; state.rtFor = s.id; // 묶인 정류장은 대표(묶음) ID로 상태를 관리한다
-    pushView({ type: 'stop', id: s.id, to: null });
+    pushView({ type: 'stop', id: s.id, to: null, tab: 'remaining' });
     highlightStop(s, true);
     fetchArrivals(s.id);
   }
@@ -1628,7 +1734,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
         html += '<div class="' + rowCls + '"><button type="button" class="busbtn" data-trip-route="' + esc(r.id) + '">' +
           '<span class="rno">' + esc(r.no) + '</span>' +
           '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' +
-          '<span class="rtime">기점 ' + esc(fmtHM(it.dep)) + ' 출발' +
+          '<span class="rtime"><span class="src-badge sched">시간표 예상</span> 기점 ' + esc(fmtHM(it.dep)) + ' 출발' +
             (it.fromPass != null ? ' · 출발지 <span class="est">' + esc(passEstText(it.fromPass)) + '</span>' : '') +
             (it.toPass != null ? ' · 도착지 <span class="est">' + esc(passEstText(it.toPass)) + '</span>' : '') +
             ' · <b>' + it.hops + '정거장 이동</b></span></span>' +
@@ -1832,53 +1938,68 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     var now = nowKST();
     state.compareOpen = false; state.compareList = null; state.compareCtx = null; state.compareRefs = null;
     var toRef = state.view.to || null;
+    var tab = state.view.tab === 'all' ? 'all' : 'remaining';
     var rts = s.routes.map(function (rid) { return routeById.get(rid); }).filter(Boolean);
     var liveMap = {};
     if (state.rt && state.rt.status === 'live') {
       state.rt.arrivals.forEach(function (a) { if (a.routeId) liveMap[a.routeId] = a; });
     }
-    var items = [];
+    var items = [], terminalItems = [];
     rts.forEach(function (r) {
+      var idx = stopIndexOnRoute(r, s);
+      if (idx < 0) return;
+      // 이 정류장이 노선의 마지막 정류장(종점)이면 내리는 곳이라 여기서 탈 수 없다 → 탑승 목록에서 제외
+      if (idx >= r.stops.length - 1) { terminalItems.push(r); return; }
       var m = toRef ? routeMatch(r, stopRef(s), toRef) : null;
       if (toRef && !m) return;
       var dep = parseTime(r.startTime);
-      var pass = passMinutes(r, stopIndexOnRoute(r, s));
+      var pass = passMinutes(r, idx);
       var live = liveMap[r.id] || null;
       var baseMin = pass != null ? pass : dep;
       var ended = !live && (baseMin == null || baseMin < now);
-      items.push({ r: r, dep: dep, pass: pass, live: live, ended: ended, hops: m ? m.hops : null, fromIdx: m ? m.fromIdx : null, toIdx: m ? m.toIdx : null });
+      items.push({
+        r: r, idx: idx, dep: dep, pass: pass, live: live, ended: ended,
+        hops: m ? m.hops : null, fromIdx: m ? m.fromIdx : null, toIdx: m ? m.toIdx : null,
+        dir: stopDirectionName(r, idx, s)
+      });
     });
-    items.sort(function (a, b) {
+    terminalItems.sort(function (a, b) { return routeNum(a) - routeNum(b); });
+    var boardTotal = items.length;
+    function passOf(it) { return it.pass != null ? it.pass : (it.dep != null ? it.dep : Infinity); }
+    // '남은 버스' 탭: 지금부터 탈 수 있는 버스(실시간 도착 우선, 그다음 예상 시각 순)
+    var remainingItems = items.filter(function (it) { return !it.ended; });
+    remainingItems.sort(function (a, b) {
       if (!!a.live !== !!b.live) return a.live ? -1 : 1;
       if (a.live && b.live) return (a.live.arrivalMinutes || 0) - (b.live.arrivalMinutes || 0);
-      if (a.ended !== b.ended) return a.ended ? 1 : -1;
-      var pa = a.pass != null ? a.pass : (a.dep || 0), pb = b.pass != null ? b.pass : (b.dep || 0);
-      if (a.ended) return pb - pa;
-      return pa - pb || routeNum(a.r) - routeNum(b.r) || (a.hops || 0) - (b.hops || 0);
+      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.hops || 0) - (b.hops || 0);
     });
+    // '전체 시간표' 탭: 하루 전체를 이른 시각부터 순서대로 (지난 버스도 그대로, 시각 순)
+    var allItems = items.slice().sort(function (a, b) {
+      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.hops || 0) - (b.hops || 0);
+    });
+    var validTimes = items.map(function (it) { return it.pass != null ? it.pass : it.dep; }).filter(function (t) { return t != null; }).sort(function (a, b) { return a - b; });
+    var firstMin = validTimes.length ? validTimes[0] : null;
+    var lastMin = validTimes.length ? validTimes[validTimes.length - 1] : null;
 
-    // 실시간 배지 바
+    // 실시간 상태 바 (생소한 기술 약어는 접기 안내로 내리고 쉬운 말로)
     var rtHtml = '';
     if (!state.rt) {
-      rtHtml = '<div class="rtbar"><span class="dot"></span><span>시간표 기준 · 실시간 도착정보 확인 중…</span></div>';
+      rtHtml = '<div class="rtbar"><span class="dot"></span><span>시간표로 안내 중 · 실시간 확인 중…</span></div>';
     } else if (state.rt.status === 'live') {
-      rtHtml = '<div class="rtbar live"><span class="dot"></span><span>🟢 실시간 연동 중 (TAGO BIS)<small>실시간 도착 정보가 반영되고 있어요.</small></span></div>';
+      rtHtml = '<div class="rtbar live"><span class="dot"></span><span>🟢 실시간 도착정보 반영 중<small>지금 운행 중인 버스의 실제 도착 정보를 함께 보여드려요.</small></span></div>';
     } else if (state.rt.status === 'empty') {
-      rtHtml = '<div class="rtbar wait"><span class="dot"></span><span>🟢 실시간 연동 대기 (TAGO BIS)<small>지금 운행 중인 차량이 없어 시간표 기준으로 보여드려요.</small></span></div>';
+      rtHtml = '<div class="rtbar wait"><span class="dot"></span><span>지금 실시간으로 오는 버스 없음<small>시간표 예상 시각으로 안내해요.</small></span></div>';
     } else {
-      rtHtml = '<div class="rtbar"><span class="dot"></span><span>시간표 기준<small>실시간 도착정보 서버에 연결하지 못했어요. (배포 후 자동 연결)</small></span></div>';
+      rtHtml = '<div class="rtbar"><span class="dot"></span><span>시간표 예상으로 안내 중<small>실시간 도착정보는 지금 불러오지 못했어요.</small></span></div>';
     }
 
     var html = '<button type="button" class="back" data-back>← 뒤로</button>';
     html += '<header class="signboard sign-stop" data-signboard>' +
       '<span class="sign-kind">정류장</span>' +
       '<h2 class="vhead">' + esc(s.name) + '</h2>' +
-      '<p class="vsub"><b>' + esc(AREA_NAME[s.area] || '') + '</b>' + (s.no ? ' · 정류소번호 ' + esc(s.no) : '') + ' · 지나는 노선 ' + s.routes.length + '개' + (s.grouped ? ' · 묶은 정류장 ' + s.memberIds.length + '곳' : '') + '</p>' +
+      '<p class="vsub"><b>' + esc(AREA_NAME[s.area] || '') + '</b> · 여기서 탈 수 있는 버스 ' + boardTotal + '개</p>' +
       '</header>';
     if (isJinanEupStop(s)) html += marketHintHtml(true);
-    if (s.grouped) {
-      html += '<p class="group-note">🚏 TAGO에 따로 등록된 정류장 <b>' + s.memberIds.length + '곳</b>(정류소번호 ' + esc(s.memberNos.join(' · ')) + ')을 하나로 묶어 보여드려요. 어느 정류장에 서는 버스든 함께 안내해요.</p>';
-    }
     html += '<div class="fav-row-head">' + favToggleHtml(favOfStop(s)) +
       '<span class="fav-note">이 정류장을 홈에 바로가기로 저장해요</span></div>';
     var bannerTimes = items.map(function (it) {
@@ -1889,42 +2010,80 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     html += firstLastBanner(bannerTimes, now);
     if (toRef) html += '<p class="fl-scope">‘' + esc(toRef.name) + '’ 도착 노선 기준 첫차·막차·남은 버스예요.</p>';
     html += rtHtml;
+    // 탭: 남은 버스(기본) / 전체 시간표
+    html += '<div class="stop-tabs" role="tablist" aria-label="정류장 시간표 보기">' +
+      '<button type="button" class="stop-tab' + (tab === 'remaining' ? ' on' : '') + '" role="tab" aria-selected="' + (tab === 'remaining' ? 'true' : 'false') + '" data-stop-tab="remaining">남은 버스 <span class="cnt">' + remainingItems.length + '</span></button>' +
+      '<button type="button" class="stop-tab' + (tab === 'all' ? ' on' : '') + '" role="tab" aria-selected="' + (tab === 'all' ? 'true' : 'false') + '" data-stop-tab="all">전체 시간표 <span class="cnt">' + allItems.length + '</span></button>' +
+      '</div>';
     html += destFilterHtml(s, toRef, items.length);
-    html += '<div class="buscard">';
-    var nextMarked = false;
-    items.forEach(function (it) {
+
+    function stopRowHtml(it, isNext) {
       var r = it.r;
-      var tag = '';
-      var rowCls = 'busrow' + (it.ended ? ' ended' : '');
+      var rowCls = 'busrow stoprow' + (it.ended ? ' ended' : '');
+      var badgeHtml, etaHtml, whenHtml, metaExtra = '';
       if (it.live) {
         var mm = it.live.arrivalMinutes;
-        var txt = mm <= 1 ? '곧 도착' : mm + '분 후 도착';
-        tag = '<span class="tag live">🟢 실시간 · ' + txt + ' (' + it.live.prevStations + '정거장 전)</span>';
-      } else if (it.ended) {
-        tag = '<span class="tag end">운행 종료</span>';
-      } else if (!nextMarked) {
-        nextMarked = true;
-        var diff = (it.pass != null ? it.pass : it.dep) - now;
-        tag = '<span class="tag next">다음 버스' + (diff <= 30 ? ' · 곧 출발' : ' · ' + diff + '분 후') + '</span>';
+        var liveBig = (mm == null) ? '실시간 도착' : (mm <= 1 ? '곧 도착' : mm + '분 후 도착');
+        badgeHtml = '<span class="src-badge live">실시간</span>';
+        etaHtml = '<span class="stop-eta live"><b>' + esc(liveBig) + '</b></span>';
+        whenHtml = '<span class="eta-when live">' + (it.live.prevStations != null ? esc(it.live.prevStations + '정거장 전') : '실시간 도착정보') + '</span>';
       } else {
-        tag = '<span class="tag">' + ((it.pass != null ? it.pass : it.dep) - now) + '분 후</span>';
+        var mins = passOf(it);
+        badgeHtml = '<span class="src-badge sched">시간표 예상</span>';
+        etaHtml = '<span class="stop-eta"><b>' + (isFinite(mins) ? esc(fmtHM(mins)) : '--:--') + '</b> 예정</span>';
+        if (it.ended) {
+          whenHtml = '<span class="eta-when done">출발 완료(예상)</span>';
+        } else if (isNext) {
+          var diff = mins - now;
+          whenHtml = '<span class="eta-when next">다음 버스 · ' + (diff <= 30 ? '곧 출발' : diff + '분 후') + '</span>';
+        } else {
+          var diff2 = mins - now;
+          whenHtml = '<span class="eta-when">' + (diff2 <= 30 ? '곧 출발' : diff2 + '분 후') + '</span>';
+        }
       }
+      if (it.dep != null) metaExtra += '<span class="meta-dep">기점 ' + esc(fmtHM(it.dep)) + ' 출발</span>';
       var toPassMin = (toRef && it.toIdx != null) ? passMinutes(r, it.toIdx) : null;
-      html += '<div class="' + rowCls + '"><button type="button" class="busbtn" data-route="' + esc(r.id) + '" data-stop="' + esc(s.id) + '">' +
+      if (toPassMin != null) metaExtra += '<span class="to-pass">도착 <span class="est">' + esc(passEstText(toPassMin)) + '</span>' + (it.hops != null ? ' · <b>' + it.hops + '정거장 이동</b>' : '') + '</span>';
+      return '<div class="' + rowCls + '"><button type="button" class="busbtn stopbtn" data-route="' + esc(r.id) + '" data-stop="' + esc(s.id) + '">' +
         '<span class="rno">' + esc(r.no) + '</span>' +
-        '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' +
-        '<span class="rtime">기점 ' + esc(fmtHM(it.dep)) + ' 출발' +
-          (it.pass != null ? ' · <span class="est">' + esc(passEstText(it.pass)) + '</span>' : '') +
-          (toPassMin != null ? ' · 도착 <span class="est">' + esc(passEstText(toPassMin)) + '</span>' : '') +
-          (r.type ? ' · ' + esc(r.type) : '') + (it.hops != null ? ' · <b>' + it.hops + '정거장 이동</b>' : '') + '</span></span>' +
-        '<span class="rt-wrap">' + tag + '</span></button></div>';
-    });
-    if (!items.length) {
-      html += toRef
-        ? '<div class="empty">이 도착지로 가는 직통 노선이 없어요.<br>다른 도착지로 검색하거나, 홈의 출발→도착 찾기에서 환승 경로를 확인해 보세요.</div>'
-        : '<div class="empty">이 정류장을 지나는 노선 정보가 없어요.</div>';
+        '<span class="rbody">' +
+          '<span class="rpath stop-dir"><b>' + esc(it.dir) + '</b> 방면</span>' +
+          '<span class="rtime stop-meta">' + badgeHtml + metaExtra + '</span>' +
+        '</span>' +
+        '<span class="rt-wrap stop-when">' + etaHtml + whenHtml + '</span>' +
+        '</button></div>';
     }
-    html += '</div>';
+
+    var listHtml = '';
+    if (!items.length) {
+      if (toRef) listHtml = '<div class="empty">이 도착지로 가는 직통 노선이 없어요.<br>다른 도착지로 검색하거나, 홈의 출발→도착 찾기에서 환승 경로를 확인해 보세요.</div>';
+      else if (terminalItems.length) listHtml = '<div class="empty">여기서는 타는 버스가 없어요.<br>이 정류장에 도착해 끝나는 버스(종점·하차 전용)만 ' + terminalItems.length + '개 있어요.</div>';
+      else listHtml = '<div class="empty">이 정류장을 지나는 노선 정보가 없어요.</div>';
+    } else if (tab === 'remaining') {
+      if (!remainingItems.length) {
+        listHtml = '<div class="empty">지금부터 탈 수 있는 버스가 없어요.<br>‘전체 시간표’ 탭에서 하루 전체 시간표' +
+          (firstMin != null ? '와 내일 첫차(' + fmtHM(firstMin) + ')' : '') + '를 확인해 보세요.</div>';
+      }
+    } else {
+      listHtml = '<div class="all-tt-head"><b>하루 전체 시간표</b>' +
+        (firstMin != null ? '<span>첫차 ' + fmtHM(firstMin) + ' · 막차 ' + fmtHM(lastMin) + '</span>' : '') + '</div>';
+      if (!remainingItems.length && firstMin != null) {
+        listHtml += '<div class="night-note">지금은 오늘 운행이 끝났어요. 내일 첫차는 ' + fmtHM(firstMin) + '이에요.</div>';
+      }
+    }
+    var list = tab === 'all' ? allItems : remainingItems;
+    var nextMarked = false;
+    if (items.length && list.length) {
+      listHtml += '<div class="buscard">';
+      list.forEach(function (it) {
+        var isNext = false;
+        if (!it.live && !it.ended && !nextMarked) { nextMarked = true; isNext = true; }
+        listHtml += stopRowHtml(it, isNext);
+      });
+      listHtml += '</div>';
+    }
+    html += listHtml;
+
     if (toRef && items.length >= 2) {
       var stopCands = items.filter(function (it) { return it.toIdx != null; }).map(function (it) { return { r: it.r, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops }; });
       if (stopCands.length >= 2) {
@@ -1936,8 +2095,24 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
           '<div class="cmp-legend" id="cmpLegend" hidden>' + compareLegendHtml(stopCands) + '</div>';
       }
     }
-    html += '<p class="hint">※ ‘기점 HH:MM 출발’은 시간표의 기점 출발 시각이고, ‘약 HH:MM 통과 예상’은 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 통과 시각이에요. ‘다음 버스’·‘운행 종료’도 이 예상 통과 시각 기준으로 판단해요. 실제 운행은 교통 상황에 따라 달라질 수 있어요.</p>';
-    html += '<div class="legend">🟢 <b>실시간</b> 배지는 진안군 BIS(국토교통부 TAGO 버스도착정보)가 연동될 때 표시되고, 연동되지 않으면 <b>시간표 기준</b>으로 안내해요.</div>';
+
+    // 생소한 기술 정보(정류소 번호·묶인 정류장 설명·계산 기준 등)는 하단 접기 안으로
+    var techHtml = '<details class="tech-details" data-tech-details>' +
+      '<summary>정류소 번호·자세한 안내</summary>' +
+      '<div class="tech-body">' +
+        '<p><b>정류소 번호</b> ' + esc(s.no || '-') + (s.grouped ? ' (묶은 정류장 ' + s.memberIds.length + '곳)' : '') + '</p>' +
+        (s.grouped ? '<p class="group-note">🚏 TAGO에 따로 등록된 정류장 <b>' + s.memberIds.length + '곳</b>(정류소번호 ' + esc(s.memberNos.join(' · ')) + ')을 하나로 묶어 보여드려요. 어느 정류장에 서는 버스든 함께 안내해요.</p>' : '') +
+        (terminalItems.length
+          ? '<p><b>종점·하차 전용 노선</b> — 이 정류장에서 내려서 끝나는 버스라 여기서는 탈 수 없어요 (' + terminalItems.length + '개)</p>' +
+            '<ul class="term-list">' + terminalItems.map(function (r) {
+              return '<li><span class="rno">' + esc(r.no) + '</span><span>' + esc(r.start) + ' → ' + esc(r.end) + '</span><span class="term-badge">종점·하차 전용</span></li>';
+            }).join('') + '</ul>'
+          : '') +
+        '<p>※ ‘시간표 예상’ 시각은 기점 출발 시각과 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 통과 시각이에요. 예상 시각이 지난 버스는 ‘출발 완료(예상)’으로 표시해요. 실제 운행은 교통 상황에 따라 달라질 수 있어요.</p>' +
+        '<p class="legend">🟢 <b>실시간</b> 배지는 국토교통부 TAGO 버스도착정보(BIS)가 연동될 때 표시되고, 연동되지 않으면 <b>시간표 예상</b>으로 안내해요.</p>' +
+      '</div></details>';
+    html += techHtml;
+
     viewEl.innerHTML = html;
     if (!keepScroll) document.getElementById('panel').scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     if (hasLeaflet) highlightStop(s, true);
@@ -2088,6 +2263,18 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     }
     var cmpb = closest('[data-compare-toggle]');
     if (cmpb) { toggleCompare(cmpb); return; }
+    var stab = closest('[data-stop-tab]');
+    if (stab && state.view.type === 'stop') {
+      var tval = stab.getAttribute('data-stop-tab') === 'all' ? 'all' : 'remaining';
+      if (state.view.tab !== tval) {
+        var panelEl = document.getElementById('panel');
+        var prevTop = panelEl ? panelEl.scrollTop : 0;
+        state.view.tab = tval;
+        renderStop(state.view.id, true);
+        if (panelEl) panelEl.scrollTop = prevTop;
+      }
+      return;
+    }
     var v = state.view;
     if (v.type === 'pick') {
       var pt = e.target.closest('[data-back],[data-pick-stop],[data-pick-area],[data-quick],[data-pick-clear]');
