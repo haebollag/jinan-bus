@@ -1,0 +1,10 @@
+# 민감 정보·로컬 설정은 절대 올리지 않는다
+.env
+.env.*
+local.settings.json
+*.pem
+node_modules/
+# 데이터 수집 스크립트(공공데이터포털 키 포함)는 이 저장소에 두지 않는다
+fetch_data.py
+jinan_bus_data.json
+raw/

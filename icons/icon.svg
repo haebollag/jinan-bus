@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="진안 버스">
+  <rect width="512" height="512" rx="116" fill="#1E5631"/>
+  <path class="mark-peaks" d="M62 322 L166 122 Q188 78 210 122 L258 214 L306 142 Q326 108 346 142 L450 322 Z" fill="#F7F5F0"/>
+  <g class="mark-bus">
+    <rect x="112" y="332" width="288" height="114" rx="30" fill="#FFFFFF"/>
+    <rect x="140" y="350" width="106" height="46" rx="12" fill="#1E5631"/>
+    <rect x="266" y="350" width="106" height="46" rx="12" fill="#1E5631"/>
+    <circle cx="150" cy="425" r="8" fill="#F2C14E"/>
+    <circle cx="362" cy="425" r="8" fill="#F2C14E"/>
+    <circle cx="166" cy="446" r="26" fill="#FFFFFF"/>
+    <circle cx="166" cy="446" r="10" fill="#1E5631"/>
+    <circle cx="346" cy="446" r="26" fill="#FFFFFF"/>
+    <circle cx="346" cy="446" r="10" fill="#1E5631"/>
+  </g>
+</svg>
