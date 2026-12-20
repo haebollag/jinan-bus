@@ -1282,6 +1282,11 @@ html.bigtext .is-kakao { font-size: 16px; }
     allRoutes: function () { return routes.map(function (r) { return r.id; }); },
     homeAreaKey: HOME_AREA_KEY,
     homeAreas: HOME_AREAS.map(function (a) { return { id: a.id, name: a.name }; }),
+    homeAreaCenter: function (id) {
+      var list = stops.filter(function (s) { return s.area === id; });
+      var c = areaOfficeCenter(id, list) || areaCoreCenter(list);
+      return c ? { lat: c.lat, lng: c.lng, name: c.name || null, kind: c.kind || 'core' } : null;
+    },
     isNarrowViewport: isNarrowViewport,
     offlinePlaceCount: OFFLINE_PLACES.length,
     offlinePlaces: function () { return OFFLINE_PLACES.map(function (p) { return { name: p.name, address: p.address, category: p.category, lat: p.lat, lng: p.lng }; }); },
@@ -1636,7 +1641,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   var map = null, tiles = null, baseLayer, routeLayer, hiLayer, meMarker = null;
   var CMP_COLORS = ['#2F6FED', '#E05252', '#1F9D5C', '#D08700', '#8B5CF6', '#0EA5B7', '#D946A8', '#65A30D', '#6D28D9', '#B91C1C', '#15803D', '#0369A1'];
   var HOME_VIEW_CENTER = [35.79, 127.43]; // 기본 홈 지도 중심(진안읍)
-  var HOME_VIEW_ZOOM = 15;                 // 기본 홈 지도 초기 줌 — 동네 길목·정류장이 한눈에 더 크게 보이는 배율
+  var HOME_VIEW_ZOOM = 14;                 // 기본 홈 지도 초기 줌 — 진안읍 중심에서 주변 길목·정류장이 여유 있게 보이는 배율
   if (hasLeaflet) {
     map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView(HOME_VIEW_CENTER, HOME_VIEW_ZOOM);
     tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1672,14 +1677,42 @@ html.bigtext .is-kakao { font-size: 16px; }
     });
   }
 
-  /* 우리 동네(권역) 지도 — 면 전체 외곽 정류장까지 다 맞추느라 줌 11~12로 축소되지 않도록
-     노선이 가장 많이 모이는 핵심 정류장 밀집 구역을 찾아 그 중심으로 확대해 보여준다. */
-  var AREA_CORE_RADIUS_M = 1200; // 핵심 정류장 밀집 구역 판정 반경(m)
-  var AREA_FIT_RADIUS_M = 1400;  // fitBounds에 담을 핵심 구역 반경(m)
-  var AREA_FIT_MAX_ZOOM = 16;    // fitBounds 확대 상한 (여유 있게)
-  var AREA_MIN_ZOOM = 15;        // 최소 확대 배율 — fitBounds가 이보다 넓게(작게) 맞춰지면 핵심 구역 중심으로 setView(…, 15) 다시 확대
+  /* 우리 동네(권역) 지도 — 면 전체 외곽 정류장까지 다 맞추느라 줌 11~12로 축소되거나, 노선 밀집도만 따라가
+     부귀면이 면사무소가 아닌 장승마을 쪽으로 잡히지 않도록, 11개 읍·면은 실제 면사무소/행정복지센터
+     (또는 대표 중심 정류장)를 중심으로 잡고 고정 배율(AREA_VIEW_ZOOM = 14)로 보여준다. */
+  var AREA_VIEW_ZOOM = 14;       // 우리 동네 지도 고정 배율 — 면사무소 주변 길목·인접 정류장이 여유 있게 보이는 배율
+  var AREA_CORE_RADIUS_M = 1200; // (행정 중심이 없는 권역용) 핵심 정류장 밀집 구역 판정 반경(m)
 
-  // 노선이 가장 많이 모이는 정류장(반경 1.2km 안 노선 수 합이 최대) 주변의 노선 가중 무게중심
+  // 11개 읍·면의 지도 중심:
+  //  1) data.js의 해당 읍·면 정류장 중 이름에 면사무소·읍사무소·행정복지센터·주민센터가 들어간 정류장(노선 많은 쪽)
+  //     예: 부귀면 → 부귀면사무소 정류장, 성수면 → 성수면사무소, 주천면 → 주천면사무소, 동향면 → 동향면사무소
+  //  2) 1)이 없으면 OFFLINE_PLACES에 있는 해당 면 행정복지센터·면사무소의 실제 좌표(카카오맵 기준)
+  //     예: 마령면 → 마령면행정복지센터, 백운면 → 백운면사무소, 정천·용담·상전·안천
+  //  3) 진안읍은 진안터미널·진안군청 일대(HOME_VIEW_CENTER)
+  //  4) 그 밖의 권역(마이산·전주·관촌·장수)은 areaCoreCenter() 노선 가중 중심
+  function areaOfficeCenter(areaId, list) {
+    var an = homeAreaName(areaId);
+    if (!an) return null;
+    var officeStops = (list || []).filter(function (s) {
+      return s.lat && s.lng && /(면사무소|읍사무소|행정복지센터|주민센터)/.test(s.name || '');
+    });
+    if (officeStops.length) {
+      officeStops.sort(function (a, b) { return (b.routes ? b.routes.length : 0) - (a.routes ? a.routes.length : 0); });
+      var os = officeStops[0];
+      return { lat: os.lat, lng: os.lng, name: os.name, kind: 'stop' };
+    }
+    if (areaId === 'jinan') return { lat: HOME_VIEW_CENTER[0], lng: HOME_VIEW_CENTER[1], name: '진안읍 중심(터미널·군청 일대)', kind: 'center' };
+    var key = norm(an).replace(/(면|읍)$/, '');
+    for (var i = 0; i < OFFLINE_PLACES.length; i++) {
+      var p = OFFLINE_PLACES[i];
+      if (p.category === '행정복지센터' && norm(p.name).indexOf(key) === 0) {
+        return { lat: p.lat, lng: p.lng, name: p.name, kind: 'office' };
+      }
+    }
+    return null;
+  }
+
+  // 노선이 가장 많이 모이는 정류장(반경 1.2km 안 노선 수 합이 최대) 주변의 노선 가중 무게중심 — 행정 중심이 없는 권역용
   function areaCoreCenter(list) {
     var pts = list.filter(function (s) { return s.lat && s.lng; });
     if (!pts.length) return null;
@@ -1701,34 +1734,14 @@ html.bigtext .is-kakao { font-size: 16px; }
     return { lat: la / sw, lng: ln / sw };
   }
 
-  function fitAreaStops(list) {
+  function fitAreaStops(list, areaId) {
     if (!hasLeaflet) return;
     var pts = list.filter(function (s) { return s.lat && s.lng; });
     if (!pts.length) return;
-    var core = areaCoreCenter(pts);
-    var near = pts.filter(function (s) { return haversine(core.lat, core.lng, s.lat, s.lng) <= AREA_FIT_RADIUS_M; });
-    if (near.length < 2) {
-      near = pts.slice().sort(function (a, b) {
-        return haversine(core.lat, core.lng, a.lat, a.lng) - haversine(core.lat, core.lng, b.lat, b.lng);
-      }).slice(0, Math.min(5, pts.length));
-    }
-    var spanLat = Math.max.apply(null, near.map(function (s) { return s.lat; })) - Math.min.apply(null, near.map(function (s) { return s.lat; }));
-    var spanLng = Math.max.apply(null, near.map(function (s) { return s.lng; })) - Math.min.apply(null, near.map(function (s) { return s.lng; }));
-    if (near.length < 2 || (spanLat < 1e-6 && spanLng < 1e-6)) {
-      map.setView([core.lat, core.lng], AREA_MIN_ZOOM);
-      return;
-    }
-    var bounds = L.latLngBounds(near.map(function (s) { return [s.lat, s.lng]; }));
-    var padding = [30, 30];
-    if (typeof map.getBoundsZoom === 'function') {
-      // 지금 화면 크기에서 fitBounds가 잡을 줌을 먼저 계산 — 하한(15)보다 넓게 빠지면 fitBounds 대신 핵심 구역 중심으로 확대
-      var fitZoom = Math.min(AREA_FIT_MAX_ZOOM, map.getBoundsZoom(bounds, false, [padding[0] * 2, padding[1] * 2]));
-      if (fitZoom < AREA_MIN_ZOOM) { map.setView([core.lat, core.lng], AREA_MIN_ZOOM); return; }
-      map.fitBounds(bounds, { padding: padding, maxZoom: AREA_FIT_MAX_ZOOM });
-      return;
-    }
-    map.fitBounds(bounds, { padding: padding, maxZoom: AREA_FIT_MAX_ZOOM });
-    if (typeof map.getZoom === 'function' && map.getZoom() < AREA_MIN_ZOOM) map.setView([core.lat, core.lng], AREA_MIN_ZOOM);
+    var core = areaOfficeCenter(areaId, pts) || areaCoreCenter(pts);
+    if (!core) return;
+    // 면사무소·행정복지센터(또는 대표 중심 정류장)를 지도 중심에 두고 고정 배율(줌 14)로 보여준다.
+    map.setView([core.lat, core.lng], AREA_VIEW_ZOOM);
   }
 
   function highlightStop(s, zoom) {
@@ -2585,7 +2598,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     var list = stops.filter(function (s) { return s.area === areaId; })
       .sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); });
     var rlist = routes.filter(function (r) { return r.areas && r.areas.indexOf(areaId) >= 0; }).sort(function (a, b) { return routeNum(a) - routeNum(b); });
-    if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitAreaStops(list); }
+    if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitAreaStops(list, areaId); }
     var html = '';
     if (homeAreaName(areaId)) {
       if (savedHomeArea === areaId) {
