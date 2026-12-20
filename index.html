@@ -900,12 +900,6 @@ html.bigtext .is-kakao { font-size: 16px; }
       <button type="button" class="install-btn" id="installAppBtn" title="앱처럼 쓰기 · 바탕화면 추가">앱처럼 쓰기</button>
     </div>
 
-    <div class="searchbox" id="globalSearchBox">
-      <input id="search" type="search" enterkeyhint="search" autocomplete="off"
-             placeholder="정류장·노선 검색 (예: 진안터미널, 진안10)" aria-label="정류장 또는 노선 검색">
-      <div id="searchResults" class="results" hidden></div>
-    </div>
-
     <div class="tripbar" id="tripbar" aria-label="출발지와 도착지로 노선 찾기">
       <button type="button" class="trip-field" id="tripFromBtn" data-pick="from" aria-label="출발지 선택">
         <span class="tf-label">출발</span>
@@ -922,6 +916,12 @@ html.bigtext .is-kakao { font-size: 16px; }
 
     <button id="nearBtn" class="primary" type="button">📍 내 주변 정류장 찾기</button>
     <div id="nearNotice" class="notice" hidden></div>
+
+    <div class="searchbox" id="globalSearchBox">
+      <input id="search" type="search" enterkeyhint="search" autocomplete="off"
+             placeholder="정류장·노선 검색 (예: 진안터미널, 진안10)" aria-label="정류장 또는 노선 검색">
+      <div id="searchResults" class="results" hidden></div>
+    </div>
 
     <div class="chips" id="areaChips" role="tablist" aria-label="권역 선택"></div>
 
