@@ -337,7 +337,9 @@ a { color: inherit; }
 }
 .busbtn:active { transform: scale(.985); }
 .busbtn .rbody { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.busbtn .rpath { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busbtn .rpath { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; }
+.busbtn .rpath-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busbtn .rpath .kind-badge { flex: none; }
 .busbtn .rtime { font-size: 12.5px; color: var(--quiet); }
 .busbtn .rt-wrap { margin-left: auto; text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .tag {
@@ -1882,7 +1884,7 @@ html.bigtext .is-kakao { font-size: 16px; }
         }
         html += '<div class="' + rowCls + '"><button type="button" class="busbtn" data-trip-route="' + esc(r.id) + '">' +
           '<span class="rno">' + esc(r.no) + '</span>' +
-          '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + ' ' + kindBadgeHtml(r) + '</span>' +
+          '<span class="rbody"><span class="rpath"><span class="rpath-t">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' + kindBadgeHtml(r) + '</span>' +
           '<span class="rtime"><span class="src-badge sched">시간표 예상</span>' +
             (it.dep != null ? ' 기점 ' + esc(fmtHM(it.dep)) + ' 출발' : '') +
             (r.viaText ? ' · ' + esc(r.viaText) + ' 경유' : '') +
