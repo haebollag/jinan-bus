@@ -480,6 +480,18 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .busbtn .rpath .kind-badge { flex: none; }
 .busbtn .rtime { font-size: 12.5px; color: var(--quiet); }
 .busbtn .rt-wrap { margin-left: auto; text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+/* 대표 경유지 배지 (🛣️ OO · OO 경유) — 카드 가운데 글씨 열 안, rtime 아래 */
+.via-pill {
+  display: flex; align-items: flex-start; gap: 5px;
+  max-width: 100%; margin-top: 4px; padding: 3px 10px;
+  border-radius: 10px; border: 1px solid #C8DEC9;
+  background: #EAF3EC; color: #1F4D36;
+  font-size: 12.5px; font-weight: 700; line-height: 1.35;
+  white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+  text-align: left;
+}
+.via-pill .via-ico { flex: none; }
+.via-pill .via-txt { min-width: 0; }
 .tag {
   display: inline-block; padding: 3px 8px; border-radius: 999px;
   font-size: 11.5px; font-weight: 700; white-space: nowrap;
@@ -769,6 +781,7 @@ html.bigtext .rtbar small { font-size: 14px; }
 html.bigtext .busbtn { min-height: 64px; }
 html.bigtext .busbtn .rpath, html.bigtext .xfer-leg .rpath { font-size: 16.5px; }
 html.bigtext .busbtn .rtime, html.bigtext .xfer-leg .rtime { font-size: 14.5px; }
+html.bigtext .via-pill { font-size: 14.5px; padding: 4px 10px; margin-top: 5px; line-height: 1.4; }
 html.bigtext .tag { font-size: 13.5px; padding: 4px 10px; }
 html.bigtext .stopline { min-height: 52px; }
 html.bigtext .stopline .sname { font-size: 17px; }
@@ -989,15 +1002,25 @@ html.bigtext .is-kakao { font-size: 16px; }
   };
   var GROUP_DIST_M = 200; // 같은 이름 정류장을 한 묶음으로 보는 최대 거리 (도로 양쪽 상·하행. 사인암 양쪽 172~186m 포함)
 
+  // 현지에서 더 익숙한 정류장 이름 (화면 표시용 · 원본 TAGO 이름·ID는 그대로 보존).
+  //  장전마을 → 죽도(장전마을): 동향면 주민들이 '죽도'라 부르는 마을. 화면에 '죽도(장전마을)'로
+  //  표시해 '죽도'·'장전' 어느 쪽으로 검색해도 이 정류장이 바로 찾아지게 한다.
+  var STOP_LOCAL_ALIAS = {
+    '장전마을': '죽도(장전마을)'
+  };
+  function fixedStopName(s) {
+    var nm = STOP_NAME_FIX[s.id] || s.name || '';
+    return STOP_LOCAL_ALIAS[nm] || nm;
+  }
   function displayStopName(s) {
     if (!s) return '';
-    return STOP_NAME_FIX[s.id] || s.name || '';
+    return fixedStopName(s);
   }
   function normName(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 
   // 1) 원본을 건드리지 않도록 표시명만 교정한 사본을 만든다.
   var correctedStops = RAW_STOPS.map(function (s) {
-    var nm = STOP_NAME_FIX[s.id] || s.name;
+    var nm = fixedStopName(s);
     return nm === s.name ? s : Object.assign({}, s, { name: nm });
   });
   var correctedStopById = new Map(correctedStops.map(function (s) { return [s.id, s]; }));
@@ -1294,6 +1317,11 @@ html.bigtext .is-kakao { font-size: 16px; }
     isJinanEupStop: isJinanEupStop,
     isJinanEupRoute: isJinanEupRoute,
     stopNameFix: STOP_NAME_FIX,
+    stopLocalAlias: STOP_LOCAL_ALIAS,
+    viaFor: function (routeId, fromIdx, toIdx) {
+      var r = routeById.get(routeId);
+      return r ? representativeVia(r, fromIdx, toIdx) : null;
+    },
     groupDistM: GROUP_DIST_M,
     rawStopCount: RAW_STOPS.length,
     logicalStopCount: logicalStops.length,
@@ -2425,6 +2453,96 @@ html.bigtext .is-kakao { font-size: 16px; }
     return (a.pass || 0) - (b.pass || 0) || routeNum(a.route) - routeNum(b.route) || a.hops - b.hops;
   }
 
+  /* ── 대표 경유지 배지 (🛣️ OO · OO 경유) ───────────────────────────
+     출발→도착 결과 카드의 가운데 글씨 열에, 출발~도착 사이의 중간 정류장 중
+     여정을 대표하는 1~2곳을 자동으로 보여준다.
+     - 진안읍 출구·공통 정류장(터미널·의료원·보건소 등)은 뺀다(다른 정류장이 없으면 그대로 쓴다).
+     - 면 소재지·주요 마을·관광지(VIA_HUB_ORDER)를 우선 고른다. 해당하는 곳이 없으면
+       중간 정류장의 약 35%·70% 지점을 고른다. 인접·같은 줄기 이름(고무정/고무정.고무,
+       신기마을/신기 등)은 하나만 남긴다.
+     - 공식 완행·시외 노선은 노선에 붙은 공식 경유지(viaText)를 그대로 쓴다. */
+  var VIA_EXCLUDE = {
+    '진안터미널': 1, '우화정류소': 1, '인삼농협앞': 1, '진안군의료원': 1, '홍삼한방센터': 1,
+    '진안보건소': 1, '상하도치': 1, '송대': 1, '언건': 1, '무진장여객': 1, '제일미곡상회': 1
+  };
+  var VIA_HUB_ORDER = [
+    '안천버스정류소', '안천',
+    '신기마을', '신기', '장전마을', '죽도(장전마을)', '상향', '부곡', '고무정', '내송', '중기', '금당',
+    '마령사거리', '백운', '성수면사무소', '관촌터미널', '부귀면사무소', '정천', '주천면사무소', '주천', '송풍',
+    '천천농공단지', '장계터미널', '장수공용터미널', '장수', '무주', '전주역', '전주', '금산', '구천동',
+    '동향면사무소', '마이산', '마이산남부', '마이산북부', '마이산.화전', '사인암', '운일암.반일암', '탑사', '사선대',
+    '모래재휴게소', '화심온천', '소양면', '적상', '설천',
+    '회룡', '중앙', '방화', '장승마을', '상달', '마조', '적천', '대야', '용암', '지사',
+    '백운.오성', '백운동', '용덕'
+  ];
+  // 배지에 쓸 짧고 익숙한 이름 (정류장 원본 이름은 그대로)
+  var VIA_LABEL_ALIAS = {
+    '안천버스정류소': '안천',
+    '장전마을': '죽도(장전마을)',
+    '마령사거리': '마령',
+    '부귀면사무소': '부귀',
+    '성수면사무소': '성수',
+    '주천면사무소': '주천',
+    '관촌터미널': '관촌',
+    '동향면사무소': '동향',
+    '장계터미널': '장계',
+    '장수공용터미널': '장수',
+    '전주역': '전주',
+    '모래재휴게소': '모래재',
+    '천천농공단지': '천천',
+    '마이산남부': '마이산',
+    '마이산북부': '마이산',
+    '마이산.화전': '마이산',
+    '금지(배넘실마을)': '금지'
+  };
+  function viaLabel(name) { return VIA_LABEL_ALIAS[name] || name; }
+  function viaStem(name) {
+    return String(viaLabel(name)).toLowerCase().replace(/\s+/g, '')
+      .replace(/\(.*?\)/g, '').split(/[.·\/]/)[0].replace(/마을$/, '');
+  }
+  function viaHubRank(name) {
+    var i = VIA_HUB_ORDER.indexOf(name);
+    return i < 0 ? 9999 : i;
+  }
+  function representativeVia(route, fromIdx, toIdx) {
+    if (!route) return '';
+    if (route.viaText && (route.officialOnly || route.intercity)) return route.viaText;
+    if (fromIdx == null || toIdx == null || toIdx <= fromIdx + 1) return '';
+    var mid = route.stops.slice(fromIdx + 1, toIdx);
+    if (!mid.length) return '';
+    var pool = [], removed = [];
+    mid.forEach(function (st) {
+      if (VIA_EXCLUDE[st.name]) removed.push(st); else pool.push(st);
+    });
+    if (!pool.length) pool = removed; // 진안읍 출구 정류장뿐이면 그대로 보여준다
+    var seen = {}, uniq = [];
+    pool.forEach(function (st) {
+      var k = viaStem(st.name);
+      if (seen[k]) return;
+      seen[k] = 1; uniq.push(st);
+    });
+    var hubs = uniq.filter(function (st) { return viaHubRank(st.name) < 9999; });
+    var picked = [];
+    if (hubs.length) {
+      picked = hubs.slice().sort(function (a, b) { return viaHubRank(a.name) - viaHubRank(b.name); }).slice(0, 2);
+    } else if (uniq.length === 1) {
+      picked = [uniq[0]];
+    } else if (uniq.length > 1) {
+      var i1 = Math.round(0.35 * (uniq.length - 1));
+      var i2 = Math.round(0.70 * (uniq.length - 1));
+      if (i2 <= i1) i2 = Math.min(uniq.length - 1, i1 + 1);
+      if (viaStem(uniq[i2].name) !== viaStem(uniq[i1].name)) picked = [uniq[i1], uniq[i2]];
+      else picked = [uniq[i1]];
+    }
+    return picked.map(function (st) { return viaLabel(st.name); }).join(' · ');
+  }
+  function viaPillHtml(text) {
+    if (!text) return '';
+    // '경유'는 앞 낱말과 줄이 바뀌지 않게 묶어(줄바꿈되어도 "경유"만 외따로 남지 않게)
+    return '<span class="via-pill"><span class="via-ico" aria-hidden="true">🛣️</span> ' +
+      '<span class="via-txt">' + esc(text) + '&nbsp;경유</span></span>';
+  }
+
   function xferCard(x, now) {
     function legHtml(leg, legFrom, legTo) {
       var r = leg.route;
@@ -2436,7 +2554,8 @@ html.bigtext .is-kakao { font-size: 16px; }
       return '<button type="button" class="xfer-leg' + (ended ? ' ended' : '') + '" data-xfer-route="' + esc(r.id) + '" data-ref-from="' + attrJson(legFrom) + '" data-ref-to="' + attrJson(legTo) + '">' +
         '<span class="rno">' + esc(r.no) + '</span>' +
         '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' +
-        '<span class="rtime">' + esc(legFrom.name) + ' → ' + esc(legTo.name) + ' · <b>' + leg.hops + '정거장 이동</b></span></span>' +
+        '<span class="rtime">' + esc(legFrom.name) + ' → ' + esc(legTo.name) + ' · <b>' + leg.hops + '정거장 이동</b></span>' +
+        viaPillHtml(representativeVia(r, leg.fromIdx, leg.toIdx)) + '</span>' +
         '<span class="rt-wrap">' + tag + '</span></button>';
     }
     var hubRef = { type: 'stop', id: x.hub.id, name: x.hub.name };
@@ -2499,10 +2618,10 @@ html.bigtext .is-kakao { font-size: 16px; }
           '<span class="rbody"><span class="rpath"><span class="rpath-t">' + esc(r.start) + ' → ' + esc(r.end) + '</span></span>' +
           '<span class="rtime">' + kindBadgeHtml(r) + '<span class="src-badge sched">시간표 예상</span>' +
             (it.dep != null ? ' 기점 ' + esc(fmtHM(it.dep)) + ' 출발' : '') +
-            (r.viaText ? ' · ' + esc(r.viaText) + ' 경유' : '') +
             (it.fromPass != null && !isIntercityRoute(r) ? ' · 출발지 <span class="est">' + esc(passEstText(it.fromPass)) + '</span>' : '') +
             (it.toPass != null && !isIntercityRoute(r) ? ' · 도착지 <span class="est">' + esc(passEstText(it.toPass)) + '</span>' : '') +
-            ' · <b>' + it.hops + '정거장 이동</b></span></span>' +
+            ' · <b>' + it.hops + '정거장 이동</b></span>' +
+            viaPillHtml(representativeVia(r, it.fromIdx, it.toIdx)) + '</span>' +
           '<span class="rt-wrap">' + tag + '</span></button></div>';
       });
       html += '</div>';
