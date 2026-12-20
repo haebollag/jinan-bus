@@ -160,13 +160,12 @@ a { color: inherit; }
 }
 .hero-greet {
   display: inline-flex; align-items: center; gap: 4px;
-  margin: 0; padding: 3px 10px 3px 8px;
+  margin: 0; padding: 3px 10px;
   border-radius: 999px;
   background: rgb(255 255 255 / .82); color: var(--key);
   font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
   box-shadow: 0 1px 4px rgb(60 45 20 / .08), inset 0 0 0 1px rgb(30 86 49 / .10);
 }
-.hero-greet .hero-sun { font-size: 12px; line-height: 1; }
 .hero .market-hint {
   margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px;
   font-size: 12px; font-weight: 800; line-height: 1.35;
@@ -898,7 +897,7 @@ html.bigtext .is-kakao { font-size: 16px; }
           <p class="meta" id="metaLine">오늘의 버스 안내</p>
         </header>
         <div class="hero-row">
-          <p class="hero-greet" id="heroGreetRow"><span class="hero-sun" aria-hidden="true">☀️</span><span id="heroGreet">좋은 아침이에요</span></p>
+          <p class="hero-greet" id="heroGreetRow"><span id="heroGreet">오늘의 진안 버스 시간표예요</span></p>
           <div class="market-hint" id="marketHint" role="note" hidden></div>
         </div>
       </div>
@@ -1166,12 +1165,12 @@ html.bigtext .is-kakao { font-size: 16px; }
     var date = (d instanceof Date) ? d : new Date();
     return greetingForHour(date.getHours());
   }
-  // 히어로 배너의 따뜻한 한 줄 인사 (짧고 정겨운 말)
+  // 히어로 배너의 담백한 한 줄 안내 (날씨·낮밤 표현 없이 언제 봐도 자연스럽게)
   function heroGreetingForHour(hour) {
     var h = ((Number(hour) % 24) + 24) % 24;
-    if (h >= 5 && h <= 8) return '좋은 아침이에요';
-    if (h >= 9 && h <= 17) return '따뜻한 오후예요';
-    return '오늘도 수고 많으셨어요';
+    if (h >= 5 && h <= 8) return '이른 아침, 첫차부터 확인해 보세요';
+    if (h >= 9 && h <= 17) return '오늘의 진안 버스 시간표예요';
+    return '저녁 막차 시간, 미리 확인하세요';
   }
   function heroGreetingForDate(d) {
     var date = (d instanceof Date) ? d : new Date();
