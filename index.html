@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F5F0">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7F0">
 <meta name="description" content="진안군 농어촌버스 136개 노선·649개 정류장을 지도와 시간표로 바로 확인하는 진안 버스">
 <title>진안 버스</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
+  /* 한지 라이트 단일 테마 고정 — OS가 다크모드여도 밝은 한지 톤으로만 렌더링 */
+  color-scheme: light;
   /* 한지 톤 미색 바탕 + 깊은 숲 초록 키 컬러 */
   --ground: #F7F5F0;
   --card: #FFFFFF;
@@ -46,33 +48,6 @@
   --sched-line: #C5D3EA;
   --radius: 20px;
   --radius-s: 12px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* 차가운 블루그레이 대신 따뜻한 다크 톤 + 밝은 숲 초록 포인트 */
-    --ground: #141614;
-    --card: #1E211D;
-    --fill: rgb(255 255 255 / .07);
-    --fill-2: rgb(255 255 255 / .13);
-    --text: #F2F4EF;
-    --quiet: #B6BDB2;
-    --faint: #808779;
-    --key: #6CC48C;
-    --on-key: #0D1A11;
-    --green: #7BD49A;
-    --green-bg: rgb(108 196 140 / .16);
-    --amber: #EBC16E;
-    --amber-bg: rgb(235 193 110 / .15);
-    --red: #F08D7C;
-    --line: #7CA8FF;
-    --accent-ink: #0D1A11;
-    --sign-bg: #236B3D;
-    --sign-ink: #FFFFFF;
-    --sign-sub: #D6EADB;
-    --sched-bg: rgb(124 168 255 / .16);
-    --sched-ink: #9FC0FF;
-    --sched-line: rgb(124 168 255 / .35);
-  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -188,27 +163,6 @@ a { color: inherit; }
     background: linear-gradient(90deg, rgb(250 247 240 / .98) 0%, rgb(250 247 240 / .95) 44%, rgb(250 247 240 / .55) 54%, rgb(250 247 240 / .06) 66%, rgb(250 247 240 / 0) 100%);
   }
 }
-@media (prefers-color-scheme: dark) {
-  .hero {
-    background: #232a22;
-    border-color: rgb(108 196 140 / .22);
-    box-shadow: 0 12px 28px -16px rgb(0 0 0 / .7), 0 2px 8px rgb(0 0 0 / .28);
-  }
-  .hero-art { filter: brightness(.64) sepia(.14) saturate(.9) contrast(1.04); }
-  .hero-shade {
-    background: linear-gradient(90deg, rgb(20 22 20 / .96) 0%, rgb(20 22 20 / .9) 40%, rgb(20 22 20 / .72) 58%, rgb(20 22 20 / .50) 76%, rgb(20 22 20 / .42) 100%);
-  }
-  .hero-greet {
-    background: rgb(20 22 20 / .62);
-    box-shadow: 0 1px 4px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(108 196 140 / .28);
-  }
-  .hero .market-hint { background: rgb(60 48 20 / .72); }
-}
-@media (max-width: 860px) and (prefers-color-scheme: dark) {
-  .hero-shade {
-    background: linear-gradient(90deg, rgb(20 22 20 / .97) 0%, rgb(20 22 20 / .93) 45%, rgb(20 22 20 / .80) 55%, rgb(20 22 20 / .62) 70%, rgb(20 22 20 / .52) 85%, rgb(20 22 20 / .46) 100%);
-  }
-}
 /* 상세 화면에서는 히어로 일러스트·인사 줄을 접고 상단 헤더만 남긴다. */
 .hero.compact {
   min-height: 0; margin: 0; border: 0; border-radius: 0;
@@ -291,7 +245,6 @@ html.bigtext .hero .market-hint { font-size: 14px; }
   font-size: 13.5px; font-weight: 600; white-space: nowrap;
   transition: transform 120ms ease-out;
 }
-@media (prefers-color-scheme: dark) { .chip { border-color: rgb(255 255 255 / .1); box-shadow: none; } .chip.on { border-color: transparent; } }
 .chip:active { transform: scale(.96); }
 .chip.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 
@@ -604,10 +557,6 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .cmp-legend .lg b { font-weight: 800; }
 .cmp-legend .sw { flex: none; width: 16px; height: 5px; border-radius: 3px; }
 .cmp-legend .rest { margin-left: auto; color: var(--quiet); white-space: nowrap; }
-@media (prefers-color-scheme: dark) {
-  .leaflet-tile-pane { filter: brightness(.82) contrast(1.06) saturate(.9); }
-}
-
 /* ── 예상 통과 시각 · 첫차/막차 배너 ───────── */
 .est { color: var(--quiet); font-weight: 600; }
 .stopline .sname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
