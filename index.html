@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#FAF7F0">
+<meta name="theme-color" content="#ECE6D8">
 <meta name="description" content="진안군 농어촌버스 136개 노선·649개 정류장을 지도와 시간표로 바로 확인하는 진안 버스">
 <title>진안 버스</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,14 +21,17 @@
 :root {
   /* 한지 라이트 단일 테마 고정 — OS가 다크모드여도 밝은 한지 톤으로만 렌더링 */
   color-scheme: light;
-  /* 한지 톤 미색 바탕 + 깊은 숲 초록 키 컬러 */
-  --ground: #F7F5F0;
+  /* 한지·모래 톤 바탕(#ECE6D8) 위에 순백 카드(#FFFFFF)가 또렷이 떠 보이는 팔레트 + 깊은 숲 초록 키 컬러 */
+  --ground: #ECE6D8;
+  --surface: #FFFFFF;
   --card: #FFFFFF;
+  --edge: #D6CFC0;
+  --card-shadow: 0 2px 8px rgb(30 42 31 / .06);
   --fill: #F1EEE6;
-  --fill-2: #E4DFD2;
+  --fill-2: #DCD5C5;
   --text: #1B1E1A;
-  --quiet: #5E665D;
-  --faint: #8D9389;
+  --quiet: #4E564D;
+  --faint: #767D72;
   --key: #1E5631;
   --on-key: #FFFFFF;
   --green: #1E6B3C;
@@ -111,9 +114,9 @@ a { color: inherit; }
   min-height: 124px;
   border-radius: 22px;
   overflow: hidden;
-  background: #FAF7F0;
-  border: 1px solid rgb(30 86 49 / .14);
-  box-shadow: 0 12px 28px -16px rgb(30 86 49 / .38), 0 2px 8px rgb(60 45 20 / .06);
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 44%, #F9F6EE 58%, #F9F6EE 100%);
+  border: 1px solid var(--edge);
+  box-shadow: var(--card-shadow), 0 14px 26px -18px rgb(30 42 31 / .28);
   display: flex; flex: none;
 }
 .hero-art {
@@ -125,7 +128,7 @@ a { color: inherit; }
 }
 .hero-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, rgb(250 247 240 / .98) 0%, rgb(250 247 240 / .94) 36%, rgb(250 247 240 / .72) 55%, rgb(250 247 240 / .14) 78%, rgb(250 247 240 / 0) 100%);
+  background: linear-gradient(90deg, rgb(255 255 255 / .96) 0%, rgb(255 255 255 / .92) 26%, rgb(255 255 255 / .66) 36%, rgb(255 255 255 / .22) 42%, rgb(255 255 255 / 0) 48%);
 }
 .hero-inner { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; min-width: 0; }
 .hero .top { padding: 12px 16px 2px; row-gap: 2px; }
@@ -137,16 +140,16 @@ a { color: inherit; }
   display: inline-flex; align-items: center; gap: 4px;
   max-width: 100%; margin: 0; padding: 3px 10px;
   border-radius: 999px;
-  background: rgb(255 255 255 / .82); color: var(--key);
+  background: #FFFFFF; color: var(--key);
   font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
   word-break: keep-all; text-wrap: balance;
-  box-shadow: 0 1px 4px rgb(60 45 20 / .08), inset 0 0 0 1px rgb(30 86 49 / .10);
+  box-shadow: 0 1px 4px rgb(30 42 31 / .10), inset 0 0 0 1px #C7D9C9;
 }
 @media (max-width: 360px) { .hero-greet { padding: 3px 8px; font-size: 11px; } }
 .hero .market-hint {
   margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px;
   font-size: 12px; font-weight: 800; line-height: 1.35;
-  background: rgb(255 246 218 / .92);
+  background: #FFF3D2; box-shadow: 0 1px 4px rgb(30 42 31 / .08), inset 0 0 0 1px #E8D29A;
 }
 .hero .market-hint .market-dot { width: 7px; height: 7px; }
 /* 모바일(≤860px): 글씨는 왼쪽 단(최대 166px)에 모으고, 3D 클레이 디오라마는 카드 아래 오른쪽에 139px 높이로 고정해
@@ -160,7 +163,22 @@ a { color: inherit; }
   .hero .top .tagline, .hero .top .meta { grid-column: 1 / -1; max-width: min(166px, calc(100% - 150px)); }
   .hero .top .meta { max-width: min(120px, calc(100% - 150px)); }
   .hero-shade {
-    background: linear-gradient(90deg, rgb(250 247 240 / .98) 0%, rgb(250 247 240 / .95) 44%, rgb(250 247 240 / .55) 54%, rgb(250 247 240 / .06) 66%, rgb(250 247 240 / 0) 100%);
+    background: linear-gradient(90deg, rgb(255 255 255 / .96) 0%, rgb(255 255 255 / .92) 38%, rgb(255 255 255 / .78) 46%, rgb(255 255 255 / .30) 50%, rgb(255 255 255 / 0) 54%);
+  }
+}
+/* 데스크톱에서 지도를 펼쳐 패널이 좁아질 때(≈420px)도 모바일과 같은 좁은 히어로 배치로 전환해
+   글씨는 왼쪽 단에만 두고 3D 클레이 디오라마(오른쪽)를 안개 없이 온전히 보여준다. */
+@media (min-width: 861px) {
+  body:not(.map-collapsed) .hero-art {
+    top: auto; bottom: 0; height: 139px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  }
+  body:not(.map-collapsed) .hero .top .tagline,
+  body:not(.map-collapsed) .hero .top .meta { grid-column: 1 / -1; max-width: min(166px, calc(100% - 150px)); }
+  body:not(.map-collapsed) .hero .top .meta { max-width: min(120px, calc(100% - 150px)); }
+  body:not(.map-collapsed) .hero-shade {
+    background: linear-gradient(90deg, rgb(255 255 255 / .96) 0%, rgb(255 255 255 / .92) 38%, rgb(255 255 255 / .78) 46%, rgb(255 255 255 / .30) 50%, rgb(255 255 255 / 0) 54%);
   }
 }
 /* 상세 화면에서는 히어로 일러스트·인사 줄을 접고 상단 헤더만 남긴다. */
@@ -177,17 +195,17 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 .searchbox { margin: 6px 18px 10px; position: relative; }
 .searchbox input {
   width: 100%; min-height: 46px; padding: 0 16px;
-  border: 1px solid var(--fill-2); border-radius: 16px;
-  background: var(--card); color: var(--text);
-  box-shadow: 0 2px 10px rgb(60 45 20 / .05);
+  border: 1px solid var(--edge); border-radius: 16px;
+  background: var(--surface); color: var(--text);
+  box-shadow: var(--card-shadow);
   font-size: 15px; outline: none;
   appearance: none; -webkit-appearance: none;
 }
 .searchbox input::placeholder { color: var(--faint); }
-.searchbox input:focus { border-color: var(--key); box-shadow: 0 0 0 2px rgb(30 86 49 / .25), 0 2px 10px rgb(60 45 20 / .05); }
+.searchbox input:focus { border-color: var(--key); box-shadow: 0 0 0 2px rgb(30 86 49 / .25), var(--card-shadow); }
 .results {
-  margin-top: 6px; background: var(--card); border-radius: var(--radius-s);
-  overflow: hidden; box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+  margin-top: 6px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius-s);
+  overflow: hidden; box-shadow: 0 10px 28px rgb(30 42 31 / .16);
   max-height: 46dvh; overflow-y: auto;
 }
 .results .res-group { padding: 8px 14px 2px; font-size: 12px; color: var(--quiet); }
@@ -239,9 +257,9 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; min-height: 38px; padding: 0 14px;
-  border-radius: 999px; background: var(--card); color: var(--text);
-  border: 1px solid rgb(228 223 210 / .85);
-  box-shadow: 0 1px 4px rgb(60 45 20 / .04);
+  border-radius: 999px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--edge);
+  box-shadow: var(--card-shadow);
   font-size: 13.5px; font-weight: 600; white-space: nowrap;
   transition: transform 120ms ease-out;
 }
@@ -253,8 +271,8 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 .trip-field {
   flex: 1; min-width: 0; min-height: 52px; padding: 6px 14px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
-  border-radius: 16px; background: var(--card); color: var(--text);
-  border: 1px solid var(--fill-2); box-shadow: 0 2px 10px rgb(60 45 20 / .05);
+  border-radius: 16px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
   text-align: left; transition: transform 120ms ease-out;
 }
 .trip-field:active { transform: scale(.98); }
@@ -263,7 +281,8 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 .trip-field:not(.set) .tf-val { color: var(--faint); font-weight: 600; }
 .trip-swap {
   flex: none; width: 44px; min-height: 44px; border-radius: 50%;
-  background: var(--fill-2); color: var(--text); font-size: 18px; font-weight: 700;
+  background: var(--surface); color: var(--text); font-size: 18px; font-weight: 700;
+  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
   display: flex; align-items: center; justify-content: center;
   transition: transform 120ms ease-out;
 }
@@ -338,7 +357,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .destfilter .chips { padding: 0 0 4px; }
 
 /* 환승 카드 */
-.xfer-card { margin-top: 10px; background: var(--card); border-radius: var(--radius); padding: 4px 0; overflow: hidden; }
+.xfer-card { margin-top: 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); padding: 4px 0; overflow: hidden; box-shadow: var(--card-shadow); }
 .xfer-leg {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 58px; padding: 8px 14px; text-align: left;
@@ -356,7 +375,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 /* ── 본문 ─────────────────────────────── */
 #view { padding: 0 18px 8px; flex: 1 0 auto; }
 .section-title { font-size: 13px; color: var(--quiet); font-weight: 600; margin: 14px 2px 6px; display: flex; align-items: center; gap: 6px; }
-.card { background: var(--card); border-radius: var(--radius); padding: 6px 0; box-shadow: 0 2px 12px rgb(60 45 20 / .05); }
+.card { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 0; box-shadow: var(--card-shadow); }
 .list-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 48px; padding: 8px 16px; text-align: left;
@@ -447,7 +466,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .hint { margin: 8px 2px 0; font-size: 12px; color: var(--quiet); }
 
 /* 버스 목록 */
-.buscard { margin-top: 10px; background: var(--card); border-radius: var(--radius); padding: 4px 0; }
+.buscard { margin-top: 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); padding: 4px 0; box-shadow: var(--card-shadow); }
 .busrow + .busrow { margin-top: 0; }
 .busbtn {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -544,7 +563,8 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 /* 노선 비교 토글 + 범례 */
 .cmp-toggle {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px;
-  margin-top: 8px; padding: 0 14px; border-radius: var(--radius-s); background: var(--card);
+  margin-top: 8px; padding: 0 14px; border-radius: var(--radius-s); background: var(--surface);
+  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
   font-size: 13.5px; font-weight: 800; text-align: left; transition: transform 120ms ease-out;
 }
 .cmp-toggle:active { transform: scale(.985); }
@@ -552,7 +572,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .cmp-toggle .cmp-caret { font-size: 11px; color: var(--quiet); transition: transform 150ms; }
 .cmp-toggle.on { background: var(--fill); }
 .cmp-toggle.on .cmp-caret { transform: rotate(180deg); }
-.cmp-legend { margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+.cmp-legend { margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--surface); border: 1px solid var(--edge); box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 6px; }
 .cmp-legend .lg { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--text); }
 .cmp-legend .lg b { font-weight: 800; }
 .cmp-legend .sw { flex: none; width: 16px; height: 5px; border-radius: 3px; }
@@ -565,7 +585,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .fl-banner {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius-s);
-  background: var(--card); border: 1px solid var(--fill-2);
+  background: var(--surface); border: 1px solid var(--edge); box-shadow: var(--card-shadow);
   font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.4;
 }
 .fl-banner b { color: var(--text); font-weight: 800; }
@@ -579,9 +599,9 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .fav-toggle, .bigtext-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 0 13px; border-radius: 999px;
-  background: var(--card); color: var(--text);
+  background: var(--surface); color: var(--text);
   font-size: 13px; font-weight: 800; white-space: nowrap;
-  border: 1px solid var(--fill-2);
+  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
   transition: transform 120ms ease-out;
 }
 .fav-toggle:active, .bigtext-toggle:active { transform: scale(.96); }
@@ -606,9 +626,9 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .map-expand-btn {
   position: absolute; top: 10px; right: 10px; z-index: 1100;
   min-height: 44px; padding: 0 12px; border-radius: 999px;
-  background: var(--card); color: var(--text);
+  background: var(--surface); color: var(--text);
   font-size: 13px; font-weight: 800; white-space: nowrap;
-  border: 1px solid var(--fill-2); box-shadow: 0 2px 10px rgb(0 0 0 / .25);
+  border: 1px solid var(--edge); box-shadow: 0 2px 10px rgb(30 42 31 / .22);
 }
 .map-expand-btn.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 .mapwrap.expanded { position: fixed; inset: 0; z-index: 1500; height: auto; min-height: 0; }
@@ -624,9 +644,9 @@ body.map-collapsed .mapwrap { display: none; }
   display: flex; align-items: center; justify-content: center; gap: 8px;
   margin: 0 18px 10px; min-height: 46px; padding: 0 16px;
   border-radius: 16px;
-  background: var(--card); color: var(--key);
+  background: var(--surface); color: var(--key);
   border: 1.5px solid var(--key);
-  box-shadow: 0 2px 10px rgb(60 45 20 / .05);
+  box-shadow: var(--card-shadow);
   font-size: 14.5px; font-weight: 800;
   transition: transform 120ms ease-out;
 }
@@ -644,7 +664,7 @@ html.bigtext .map-toggle { font-size: 16px; min-height: 50px; }
 /* ── 정류장 상세: 남은 버스 · 전체 시간표 탭 / 큰 시각 / 출처 배지 / 접기 ── */
 .stop-tabs {
   display: flex; gap: 6px; margin: 10px 0 8px; padding: 4px;
-  border-radius: 14px; background: var(--fill);
+  border-radius: 14px; background: var(--fill-2); border: 1px solid var(--edge);
 }
 .stop-tab {
   flex: 1 1 0; min-height: 48px; padding: 0 8px; border-radius: 10px;
@@ -654,7 +674,7 @@ html.bigtext .map-toggle { font-size: 16px; min-height: 50px; }
   transition: transform 120ms ease-out;
 }
 .stop-tab:active { transform: scale(.98); }
-.stop-tab.on { background: var(--card); color: var(--text); box-shadow: 0 1px 5px rgb(0 0 0 / .16); }
+.stop-tab.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 5px rgb(30 42 31 / .16); }
 .stop-tab .cnt { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
 .stop-tab.on .cnt { color: var(--key); }
 .all-tt-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 8px 2px 6px; font-size: 13.5px; font-weight: 800; }
@@ -685,7 +705,7 @@ html.bigtext .map-toggle { font-size: 16px; min-height: 50px; }
 .kind-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
 .kind-badge.rural { background: var(--green-bg); color: var(--green); }
 .kind-badge.intercity { background: var(--amber-bg); color: var(--amber); }
-.dep-list { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-s); background: var(--card); border: 1px solid var(--fill-2); font-size: 13px; line-height: 1.9; color: var(--quiet); }
+.dep-list { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-s); background: var(--surface); border: 1px solid var(--edge); box-shadow: var(--card-shadow); font-size: 13px; line-height: 1.9; color: var(--quiet); }
 .dep-list b { color: var(--text); font-weight: 800; margin-right: 4px; }
 .dep-chip { display: inline-block; margin: 1px 3px 1px 0; padding: 1px 7px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .stoprow.ended .busbtn { opacity: .62; }
@@ -693,7 +713,7 @@ html.bigtext .map-toggle { font-size: 16px; min-height: 50px; }
 
 .tech-details {
   margin: 14px 0 4px; border-radius: var(--radius-s);
-  background: var(--card); border: 1px solid var(--fill-2);
+  background: var(--surface); border: 1px solid var(--edge); box-shadow: var(--card-shadow);
 }
 .tech-details > summary {
   cursor: pointer; list-style: none; min-height: 48px; padding: 12px 14px;
@@ -793,7 +813,8 @@ html.bigtext .place-stop .ps-dist { font-size: 14px; }
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   margin: 0 18px 10px; padding: 8px 10px 8px 14px; border-radius: 16px;
   background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700;
-  box-shadow: 0 2px 10px rgb(60 45 20 / .04);
+  border: 1px solid #C5DCC9;
+  box-shadow: var(--card-shadow);
 }
 .install-bar .install-ico { flex: none; }
 .install-bar .install-txt { flex: 1 1 120px; min-width: 0; }
