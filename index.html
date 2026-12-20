@@ -160,12 +160,14 @@ a { color: inherit; }
 }
 .hero-greet {
   display: inline-flex; align-items: center; gap: 4px;
-  margin: 0; padding: 3px 10px;
+  max-width: 100%; margin: 0; padding: 3px 10px;
   border-radius: 999px;
   background: rgb(255 255 255 / .82); color: var(--key);
   font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
+  word-break: keep-all; text-wrap: balance;
   box-shadow: 0 1px 4px rgb(60 45 20 / .08), inset 0 0 0 1px rgb(30 86 49 / .10);
 }
+@media (max-width: 360px) { .hero-greet { padding: 3px 8px; font-size: 11px; } }
 .hero .market-hint {
   margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px;
   font-size: 12px; font-weight: 800; line-height: 1.35;
@@ -894,10 +896,10 @@ html.bigtext .is-kakao { font-size: 16px; }
           <h1>진안 버스</h1>
           <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
           <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 확인하세요</p>
-          <p class="meta" id="metaLine">오늘의 버스 안내</p>
+          <p class="meta" id="metaLine">진안군 649개 정류장 · 완행·시외 통합</p>
         </header>
         <div class="hero-row">
-          <p class="hero-greet" id="heroGreetRow"><span id="heroGreet">오늘의 진안 버스 시간표예요</span></p>
+          <p class="hero-greet" id="heroGreetRow"><span id="heroGreet">지금 탈 수 있는 버스를 찾아보세요</span></p>
           <div class="market-hint" id="marketHint" role="note" hidden></div>
         </div>
       </div>
@@ -1152,29 +1154,28 @@ html.bigtext .is-kakao { font-size: 16px; }
     });
   });
 
-  /* ── 시간대별 인사 · 진안장(4·9일) 힌트 ─────────────── */
+  /* ── 히어로 시간대 안내 · 상단 안내 줄 · 진안장(4·9일) 힌트 ─────────────── */
   var MARKET_HINT_TEXT = '오늘은 진안 5일장날이에요';
-  function greetingForHour(hour) {
-    var h = ((Number(hour) % 24) + 24) % 24;
-    if (h >= 5 && h <= 8) return '좋은 아침이에요, 첫차부터 확인해 보세요';
-    if (h >= 9 && h <= 17) return '지금 탈 수 있는 가까운 버스부터 모았어요';
-    if (h >= 18 && h <= 21) return '저녁 막차 시간 놓치지 않게 챙겨 보세요';
-    return '오늘 운행이 끝났어요 · 내일 첫차 안내';
+  // 배너 아래 작은 안내 줄 — 시간대별 인사는 히어로 배너로 모았고, 여기서는 진안군 정류장·노선 범위만 담백하게 고정한다.
+  function metaLineText() {
+    return '진안군 ' + RAW_STOPS.length + '개 정류장 · 완행·시외 통합';
   }
-  function greetingForDate(d) {
-    var date = (d instanceof Date) ? d : new Date();
-    return greetingForHour(date.getHours());
+  // 히어로 배너의 시간대 안내 — 실제 진안군 막차 시간(군내 최종 19:40 · 전주행 시외 최종 21:30)을 분 단위까지 구분한다.
+  function heroGreetingForMinute(mins) {
+    var m = ((Number(mins) % 1440) + 1440) % 1440;
+    if (m >= 300 && m < 540) return '아침 버스 시간, 바로 확인해 보세요';              // 05:00~08:59
+    if (m >= 540 && m < 1020) return '지금 탈 수 있는 버스를 찾아보세요';            // 09:00~16:59
+    if (m >= 1020 && m <= 1180) return '저녁 막차 시간, 미리 살펴보세요';            // 17:00~19:40 (군내버스 막차까지)
+    if (m >= 1181 && m <= 1290) return '군내버스는 끝났어요 · 전주행 시외·내일 첫차 확인'; // 19:41~21:30 (군내버스 종료 · 전주행 시외만 운행)
+    return '오늘 운행이 끝났어요 · 내일 첫차 시간 확인';                                // 21:31~04:59 (전 노선 운행 종료)
   }
-  // 히어로 배너의 담백한 한 줄 안내 (날씨·낮밤 표현 없이 언제 봐도 자연스럽게)
   function heroGreetingForHour(hour) {
     var h = ((Number(hour) % 24) + 24) % 24;
-    if (h >= 5 && h <= 8) return '이른 아침, 첫차부터 확인해 보세요';
-    if (h >= 9 && h <= 17) return '오늘의 진안 버스 시간표예요';
-    return '저녁 막차 시간, 미리 확인하세요';
+    return heroGreetingForMinute(h * 60);
   }
   function heroGreetingForDate(d) {
     var date = (d instanceof Date) ? d : new Date();
-    return heroGreetingForHour(date.getHours());
+    return heroGreetingForMinute(date.getHours() * 60 + date.getMinutes());
   }
   // 진안장은 5일마다 서는 장 — 4·9·14·19·24·29일(일자 끝자리 4·9)에 연다.
   function isMarketDay(d) {
@@ -1199,7 +1200,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   }
   function updateMetaLine() {
     var el = document.getElementById('metaLine');
-    if (el) el.textContent = greetingForDate(new Date());
+    if (el) el.textContent = metaLineText();
     var hg = document.getElementById('heroGreet');
     if (hg) hg.textContent = heroGreetingForDate(new Date());
   }
@@ -1295,8 +1296,8 @@ html.bigtext .is-kakao { font-size: 16px; }
 
   updateMetaLine();
   window.JinanBus = {
-    greetingForHour: greetingForHour,
-    greetingForDate: greetingForDate,
+    metaLineText: metaLineText,
+    heroGreetingForMinute: heroGreetingForMinute,
     heroGreetingForHour: heroGreetingForHour,
     heroGreetingForDate: heroGreetingForDate,
     heroImage: 'hero-jinan.webp',
