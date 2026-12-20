@@ -1635,8 +1635,10 @@ html.bigtext .is-kakao { font-size: 16px; }
   var hasLeaflet = typeof L !== 'undefined';
   var map = null, tiles = null, baseLayer, routeLayer, hiLayer, meMarker = null;
   var CMP_COLORS = ['#2F6FED', '#E05252', '#1F9D5C', '#D08700', '#8B5CF6', '#0EA5B7', '#D946A8', '#65A30D', '#6D28D9', '#B91C1C', '#15803D', '#0369A1'];
+  var HOME_VIEW_CENTER = [35.79, 127.43]; // 기본 홈 지도 중심(진안읍)
+  var HOME_VIEW_ZOOM = 15;                 // 기본 홈 지도 초기 줌 — 동네 길목·정류장이 한눈에 더 크게 보이는 배율
   if (hasLeaflet) {
-    map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 14);
+    map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView(HOME_VIEW_CENTER, HOME_VIEW_ZOOM);
     tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
     }).addTo(map);
@@ -1670,11 +1672,63 @@ html.bigtext .is-kakao { font-size: 16px; }
     });
   }
 
-  function fitStops(list, maxZoom) {
+  /* 우리 동네(권역) 지도 — 면 전체 외곽 정류장까지 다 맞추느라 줌 11~12로 축소되지 않도록
+     노선이 가장 많이 모이는 핵심 정류장 밀집 구역을 찾아 그 중심으로 확대해 보여준다. */
+  var AREA_CORE_RADIUS_M = 1200; // 핵심 정류장 밀집 구역 판정 반경(m)
+  var AREA_FIT_RADIUS_M = 1400;  // fitBounds에 담을 핵심 구역 반경(m)
+  var AREA_FIT_MAX_ZOOM = 16;    // fitBounds 확대 상한 (여유 있게)
+  var AREA_MIN_ZOOM = 15;        // 최소 확대 배율 — fitBounds가 이보다 넓게(작게) 맞춰지면 핵심 구역 중심으로 setView(…, 15) 다시 확대
+
+  // 노선이 가장 많이 모이는 정류장(반경 1.2km 안 노선 수 합이 최대) 주변의 노선 가중 무게중심
+  function areaCoreCenter(list) {
+    var pts = list.filter(function (s) { return s.lat && s.lng; });
+    if (!pts.length) return null;
+    var best = null, bestW = -1;
+    pts.forEach(function (c) {
+      var w = 0;
+      pts.forEach(function (s) {
+        if (haversine(c.lat, c.lng, s.lat, s.lng) <= AREA_CORE_RADIUS_M) w += (s.routes ? s.routes.length : 0) + 1;
+      });
+      if (w > bestW) { bestW = w; best = c; }
+    });
+    var sw = 0, la = 0, ln = 0;
+    pts.forEach(function (s) {
+      if (haversine(best.lat, best.lng, s.lat, s.lng) <= AREA_CORE_RADIUS_M) {
+        var k = (s.routes ? s.routes.length : 0) + 1;
+        sw += k; la += s.lat * k; ln += s.lng * k;
+      }
+    });
+    return { lat: la / sw, lng: ln / sw };
+  }
+
+  function fitAreaStops(list) {
     if (!hasLeaflet) return;
-    var pts = list.filter(function (s) { return s.lat && s.lng; }).map(function (s) { return [s.lat, s.lng]; });
-    if (pts.length === 1) map.setView(pts[0], Math.min(maxZoom || 15, 16));
-    else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: maxZoom || 14 });
+    var pts = list.filter(function (s) { return s.lat && s.lng; });
+    if (!pts.length) return;
+    var core = areaCoreCenter(pts);
+    var near = pts.filter(function (s) { return haversine(core.lat, core.lng, s.lat, s.lng) <= AREA_FIT_RADIUS_M; });
+    if (near.length < 2) {
+      near = pts.slice().sort(function (a, b) {
+        return haversine(core.lat, core.lng, a.lat, a.lng) - haversine(core.lat, core.lng, b.lat, b.lng);
+      }).slice(0, Math.min(5, pts.length));
+    }
+    var spanLat = Math.max.apply(null, near.map(function (s) { return s.lat; })) - Math.min.apply(null, near.map(function (s) { return s.lat; }));
+    var spanLng = Math.max.apply(null, near.map(function (s) { return s.lng; })) - Math.min.apply(null, near.map(function (s) { return s.lng; }));
+    if (near.length < 2 || (spanLat < 1e-6 && spanLng < 1e-6)) {
+      map.setView([core.lat, core.lng], AREA_MIN_ZOOM);
+      return;
+    }
+    var bounds = L.latLngBounds(near.map(function (s) { return [s.lat, s.lng]; }));
+    var padding = [30, 30];
+    if (typeof map.getBoundsZoom === 'function') {
+      // 지금 화면 크기에서 fitBounds가 잡을 줌을 먼저 계산 — 하한(15)보다 넓게 빠지면 fitBounds 대신 핵심 구역 중심으로 확대
+      var fitZoom = Math.min(AREA_FIT_MAX_ZOOM, map.getBoundsZoom(bounds, false, [padding[0] * 2, padding[1] * 2]));
+      if (fitZoom < AREA_MIN_ZOOM) { map.setView([core.lat, core.lng], AREA_MIN_ZOOM); return; }
+      map.fitBounds(bounds, { padding: padding, maxZoom: AREA_FIT_MAX_ZOOM });
+      return;
+    }
+    map.fitBounds(bounds, { padding: padding, maxZoom: AREA_FIT_MAX_ZOOM });
+    if (typeof map.getZoom === 'function' && map.getZoom() < AREA_MIN_ZOOM) map.setView([core.lat, core.lng], AREA_MIN_ZOOM);
   }
 
   function highlightStop(s, zoom) {
@@ -2508,7 +2562,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   function renderHome() {
     if (trip.from && trip.to) return renderTrip();
     clearRoute(); clearHi();
-    if (hasLeaflet) { clearBase(); addStopDots(stops, { noPopup: true }); map.setView([35.79, 127.43], 14); }
+    if (hasLeaflet) { clearBase(); addStopDots(stops, { noPopup: true }); map.setView(HOME_VIEW_CENTER, HOME_VIEW_ZOOM); }
     var top = stops.slice().sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); }).slice(0, 20);
     var html = '';
     html += renderFavListHtml();
@@ -2531,7 +2585,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     var list = stops.filter(function (s) { return s.area === areaId; })
       .sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); });
     var rlist = routes.filter(function (r) { return r.areas && r.areas.indexOf(areaId) >= 0; }).sort(function (a, b) { return routeNum(a) - routeNum(b); });
-    if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitStops(list, 13); }
+    if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitAreaStops(list); }
     var html = '';
     if (homeAreaName(areaId)) {
       if (savedHomeArea === areaId) {
