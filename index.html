@@ -183,6 +183,7 @@ a { color: inherit; }
     mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
   }
   .hero .top .tagline, .hero .top .meta { grid-column: 1 / -1; max-width: min(166px, calc(100% - 150px)); }
+  .hero .top .meta { text-wrap: balance; }
   .hero-shade {
     background: linear-gradient(90deg, rgb(250 247 240 / .98) 0%, rgb(250 247 240 / .95) 44%, rgb(250 247 240 / .55) 54%, rgb(250 247 240 / .06) 66%, rgb(250 247 240 / 0) 100%);
   }
@@ -193,9 +194,9 @@ a { color: inherit; }
     border-color: rgb(108 196 140 / .22);
     box-shadow: 0 12px 28px -16px rgb(0 0 0 / .7), 0 2px 8px rgb(0 0 0 / .28);
   }
-  .hero-art { filter: brightness(.74) saturate(.92) contrast(1.02); }
+  .hero-art { filter: brightness(.64) sepia(.14) saturate(.9) contrast(1.04); }
   .hero-shade {
-    background: linear-gradient(90deg, rgb(20 22 20 / .96) 0%, rgb(20 22 20 / .90) 38%, rgb(20 22 20 / .64) 57%, rgb(20 22 20 / .12) 80%, rgb(20 22 20 / 0) 100%);
+    background: linear-gradient(90deg, rgb(20 22 20 / .96) 0%, rgb(20 22 20 / .9) 40%, rgb(20 22 20 / .72) 58%, rgb(20 22 20 / .50) 76%, rgb(20 22 20 / .42) 100%);
   }
   .hero-greet {
     background: rgb(20 22 20 / .62);
@@ -204,7 +205,6 @@ a { color: inherit; }
   .hero .market-hint { background: rgb(60 48 20 / .72); }
 }
 @media (max-width: 860px) and (prefers-color-scheme: dark) {
-  .hero-art { filter: brightness(.66) saturate(.9) contrast(1.02); }
   .hero-shade {
     background: linear-gradient(90deg, rgb(20 22 20 / .97) 0%, rgb(20 22 20 / .93) 45%, rgb(20 22 20 / .80) 55%, rgb(20 22 20 / .62) 70%, rgb(20 22 20 / .52) 85%, rgb(20 22 20 / .46) 100%);
   }
