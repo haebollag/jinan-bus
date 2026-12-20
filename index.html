@@ -1884,8 +1884,8 @@ html.bigtext .is-kakao { font-size: 16px; }
         }
         html += '<div class="' + rowCls + '"><button type="button" class="busbtn" data-trip-route="' + esc(r.id) + '">' +
           '<span class="rno">' + esc(r.no) + '</span>' +
-          '<span class="rbody"><span class="rpath"><span class="rpath-t">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' + kindBadgeHtml(r) + '</span>' +
-          '<span class="rtime"><span class="src-badge sched">시간표 예상</span>' +
+          '<span class="rbody"><span class="rpath"><span class="rpath-t">' + esc(r.start) + ' → ' + esc(r.end) + '</span></span>' +
+          '<span class="rtime">' + kindBadgeHtml(r) + '<span class="src-badge sched">시간표 예상</span>' +
             (it.dep != null ? ' 기점 ' + esc(fmtHM(it.dep)) + ' 출발' : '') +
             (r.viaText ? ' · ' + esc(r.viaText) + ' 경유' : '') +
             (it.fromPass != null && !isIntercityRoute(r) ? ' · 출발지 <span class="est">' + esc(passEstText(it.fromPass)) + '</span>' : '') +
