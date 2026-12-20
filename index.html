@@ -544,6 +544,12 @@ a { color: inherit; }
 .src-badge.live { background: var(--green-bg); color: var(--green); }
 .src-badge.live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .src-badge.sched { background: var(--sched-bg); color: var(--sched-ink); box-shadow: inset 0 0 0 1px var(--sched-line); }
+.kind-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
+.kind-badge.rural { background: var(--green-bg); color: var(--green); }
+.kind-badge.intercity { background: var(--amber-bg); color: var(--amber); }
+.dep-list { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-s); background: var(--card); border: 1px solid var(--fill-2); font-size: 13px; line-height: 1.9; color: var(--quiet); }
+.dep-list b { color: var(--text); font-weight: 800; margin-right: 4px; }
+.dep-chip { display: inline-block; margin: 1px 3px 1px 0; padding: 1px 7px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .stoprow.ended .busbtn { opacity: .62; }
 .stoprow.ended .stop-dir { font-weight: 700; }
 
@@ -747,7 +753,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     <main id="view" aria-live="polite"></main>
 
     <footer class="foot">
-      데이터: 공공데이터포털 국토교통부 TAGO 버스정보(진안군 35320) · 지도: © OpenStreetMap 기여자<br>
+      데이터: 국토부 TAGO + 진안군 공식 시간표(군내버스 · 시외버스 26.8.1. 기준) · 지도: © OpenStreetMap 기여자<br>
       출발 시각은 기점 기준 시간표이며 실제 운행은 교통 상황에 따라 달라질 수 있어요.<br>
       정류장 통과 시각은 각 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38, 평균 시속 33km/h, 정류장당 정차 25초를 적용해 기점 출발 시각부터 계산한 <b>예상치</b>예요. 실시간 도착정보(BIS)와 다를 수 있어요.
       <div class="foot-credit">
@@ -782,6 +788,7 @@ html.bigtext .is-kakao { font-size: 16px; }
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="data.js"></script>
+<script src="official.js"></script>
 <script>
 (function () {
   'use strict';
@@ -871,19 +878,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     });
   });
 
-  // 4) 노선 정류장 순서의 표시명도 교정 사본으로 바꾼다 (원본 routes는 그대로).
-  var routes = RAW_ROUTES.map(function (r) {
-    var changed = false;
-    var stopsCopy = r.stops.map(function (st) {
-      var cs = correctedStopById.get(st.id);
-      var nm = cs ? cs.name : st.name;
-      if (nm === st.name) return st;
-      changed = true;
-      return Object.assign({}, st, { name: nm });
-    });
-    return changed ? Object.assign({}, r, { stops: stopsCopy }) : r;
-  });
-  var routeById = new Map(routes.map(function (r) { return [r.id, r]; }));
+  var OFFICIAL = window.JINAN_OFFICIAL || null;
 
   var stops = logicalStops; // 목록·검색·권역·주변 정류장은 묶음 단위(1줄)로 보여준다
   var stopById = new Map(); // 원본 TAGO ID(묶인 어느 ID든) → 묶인 정류장
@@ -891,6 +886,87 @@ html.bigtext .is-kakao { font-size: 16px; }
     g.memberIds.forEach(function (mid) { stopById.set(mid, g); });
   });
   function groupIdOf(id) { var g = stopById.get(id); return g ? g.id : id; }
+
+  // 공식 시간표(군내버스 HWP · 시외버스)에만 있는 합성 정류장을 화면 표시용 목록에 더한다.
+  if (OFFICIAL && OFFICIAL.syntheticStops) {
+    OFFICIAL.syntheticStops.forEach(function (st) {
+      if (stopById.has(st.id)) return;
+      var g = {
+        id: st.id, primaryId: st.id, name: st.name, no: null, lat: st.lat || null, lng: st.lng || null,
+        area: st.area || null, routes: [], memberIds: [st.id], memberNos: [], grouped: false, officialOnly: true
+      };
+      logicalStops.push(g);
+      stopById.set(st.id, g);
+      correctedStopById.set(st.id, { id: st.id, name: st.name, no: null, lat: st.lat || null, lng: st.lng || null });
+    });
+  }
+  function officialStopRef(id) {
+    var cs = correctedStopById.get(id);
+    if (cs) return { id: cs.id, name: cs.name, no: cs.no != null ? cs.no : null, lat: cs.lat || null, lng: cs.lng || null };
+    var g = stopById.get(id);
+    if (g) return { id: g.id, name: g.name, no: g.no != null ? g.no : null, lat: g.lat || null, lng: g.lng || null };
+    return null;
+  }
+
+  // 4) 노선 정류장 순서의 표시명도 교정 사본으로 바꾼다 (원본 routes는 그대로).
+  //    공식 시간표가 있으면 다회차 출발 시각(departures)과 종점 너머 공식 경유지를 반영한다.
+  var routes = RAW_ROUTES.map(function (r) {
+    var stopsCopy = r.stops.map(function (st) {
+      var cs = correctedStopById.get(st.id);
+      var nm = cs ? cs.name : st.name;
+      if (nm === st.name) return st;
+      return Object.assign({}, st, { name: nm });
+    });
+    var nr = Object.assign({}, r, { stops: stopsCopy });
+    if (OFFICIAL) {
+      var deps = OFFICIAL.routeDepartures && OFFICIAL.routeDepartures[r.id];
+      if (deps && deps.length) nr.departures = deps.slice();
+      var append = OFFICIAL.routeAppendStops && OFFICIAL.routeAppendStops[r.id];
+      if (append && append.length) {
+        var have = {};
+        stopsCopy.forEach(function (s) { have[s.id] = 1; });
+        append.forEach(function (sid) {
+          if (have[sid]) return;
+          var st2 = officialStopRef(sid);
+          if (st2) { stopsCopy.push(st2); have[sid] = 1; }
+        });
+      }
+    }
+    return nr;
+  });
+  function buildOfficialRoute(spec) {
+    var stopsArr = [];
+    (spec.stopIds || []).forEach(function (sid, i) {
+      var st = officialStopRef(sid);
+      if (!st) return;
+      stopsArr.push({ id: st.id, name: st.name, no: st.no, lat: st.lat, lng: st.lng, ord: i, dir: 2 });
+    });
+    var areas = [];
+    stopsArr.forEach(function (st) {
+      var g = stopById.get(st.id);
+      var a = g ? g.area : null;
+      if (a && areas.indexOf(a) < 0) areas.push(a);
+    });
+    return {
+      id: spec.id, no: spec.no, type: spec.type, start: spec.start, end: spec.end,
+      startTime: spec.startTime, endTime: spec.endTime, stops: stopsArr,
+      departures: (spec.departures || []).slice(), viaText: spec.viaText || '',
+      area: areas[0] || null, areas: areas,
+      officialOnly: !!spec.officialOnly, intercity: !!spec.intercity
+    };
+  }
+  if (OFFICIAL) {
+    (OFFICIAL.officialRoutes || []).forEach(function (s) { routes.push(buildOfficialRoute(s)); });
+    (OFFICIAL.intercityRoutes || []).forEach(function (s) { routes.push(buildOfficialRoute(s)); });
+  }
+  var routeById = new Map(routes.map(function (r) { return [r.id, r]; }));
+  // 공식·시외 노선과 공식 연장 정류장을 정류장별 노선 목록(화면 표시용)에도 반영한다.
+  routes.forEach(function (r) {
+    r.stops.forEach(function (st) {
+      var g = stopById.get(st.id);
+      if (g && g.routes.indexOf(r.id) < 0) g.routes.push(r.id);
+    });
+  });
 
   /* ── 시간대별 인사 · 진안장(4·9일) 힌트 ─────────────── */
   var MARKET_HINT_TEXT = '오늘은 진안 5일장날이에요';
@@ -949,6 +1025,18 @@ html.bigtext .is-kakao { font-size: 16px; }
     rawStopCount: RAW_STOPS.length,
     logicalStopCount: logicalStops.length,
     stopName: function (id) { var s = stopById.get(id); return s ? s.name : null; },
+    routeCount: routes.length,
+    officialRouteCount: routes.filter(function (r) { return r.officialOnly; }).length,
+    intercityRouteCount: routes.filter(function (r) { return r.intercity; }).length,
+    departuresOf: function (id) { var r = routeById.get(id); return r ? routeDepartureMins(r).map(fmtHM) : null; },
+    routeInfo: function (id) {
+      var r = routeById.get(id);
+      if (!r) return null;
+      return { id: r.id, no: r.no, start: r.start, end: r.end, departures: routeDepartureMins(r),
+        officialOnly: !!r.officialOnly, intercity: !!r.intercity, stopCount: r.stops.length,
+        stops: r.stops.map(function (s) { return s.name; }) };
+    },
+    allRoutes: function () { return routes.map(function (r) { return r.id; }); },
     groupOf: function (id) {
       var s = stopById.get(id);
       return s ? { id: s.id, name: s.name, memberIds: s.memberIds.slice(), routeCount: s.routes.length } : null;
@@ -1089,13 +1177,30 @@ html.bigtext .is-kakao { font-size: 16px; }
     passOffsetsCache[r.id] = offs;
     return offs;
   }
-  function passMinutes(r, idx) {
+  function routeDepartureMins(r) {
+    var out = [];
+    if (r && r.departures && r.departures.length) {
+      r.departures.forEach(function (d) { var m = parseTime(d); if (m != null) out.push(m); });
+    }
+    if (!out.length) { var m0 = parseTime(r ? r.startTime : null); if (m0 != null) out.push(m0); }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function routeFirstDep(r) { var ds = routeDepartureMins(r); return ds.length ? ds[0] : null; }
+  function passMinutesAt(r, idx, depMin) {
     if (!r) return null;
-    var dep = parseTime(r.startTime);
+    var dep = depMin != null ? depMin : routeFirstDep(r);
     if (dep == null || idx == null || idx < 0) return null;
     var offs = routePassOffsets(r);
     if (idx >= offs.length) return null;
     return dep + offs[idx];
+  }
+  function passMinutes(r, idx) { return passMinutesAt(r, idx, routeFirstDep(r)); }
+  function isIntercityRoute(r) { return !!(r && (r.intercity || r.type === '시외(직통)')); }
+  function kindBadgeHtml(r) {
+    return isIntercityRoute(r)
+      ? '<span class="kind-badge intercity" title="시외버스(전북고속 등) · 진안군 공식 시간표 26.8.1. 기준">시외(직통)</span>'
+      : '<span class="kind-badge rural" title="농어촌버스(무진장여객) · 진안군 공식 시간표">농어촌(완행)</span>';
   }
   function stopIndexOnRoute(r, s) {
     if (!r || !s) return -1;
@@ -1730,15 +1835,24 @@ html.bigtext .is-kakao { font-size: 16px; }
     var now = nowKST();
     state.compareOpen = false; state.compareList = null; state.compareCtx = null; state.compareRefs = null;
     showTripMap(from, to);
-    var list = directTrip(from, to);
-    list.forEach(function (it) {
-      it.dep = parseTime(it.route.startTime);
-      it.fromPass = passMinutes(it.route, it.fromIdx);
-      it.toPass = passMinutes(it.route, it.toIdx);
-      it.pass = it.fromPass != null ? it.fromPass : it.dep;
-      it.ended = it.pass == null || it.pass < now;
+    var directList = directTrip(from, to);
+    var list = [];
+    directList.forEach(function (it) {
+      var r = it.route;
+      var deps = routeDepartureMins(r);
+      if (!deps.length) deps = [null];
+      deps.forEach(function (depMin) {
+        var fromPass = passMinutesAt(r, it.fromIdx, depMin);
+        var toPass = passMinutesAt(r, it.toIdx, depMin);
+        var passV = fromPass != null ? fromPass : depMin;
+        list.push({ route: r, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops, dep: depMin,
+          fromPass: fromPass, toPass: toPass, pass: passV, ended: passV == null || passV < now });
+      });
     });
     list.sort(tripSort);
+    var directRouteIds = [];
+    list.forEach(function (it) { if (directRouteIds.indexOf(it.route.id) < 0) directRouteIds.push(it.route.id); });
+    var directRouteCount = directRouteIds.length;
     var html = '<div class="trip-summary"><span class="trip-pts">' + esc(from.name) + '<span class="arr">→</span>' + esc(to.name) + '</span>' +
       '<button type="button" class="trip-clear" data-trip-clear>초기화</button></div>';
     html += '<div class="fav-row-head">' + favToggleHtml(favOfTrip(from, to)) +
@@ -1751,7 +1865,8 @@ html.bigtext .is-kakao { font-size: 16px; }
     }
     if (list.length) {
       html += firstLastBanner(list.map(function (it) { return it.pass; }), now);
-      html += '<div class="section-title">직통 노선 ' + list.length + '개 · ' + esc(from.name) + ' → ' + esc(to.name) + '</div><div class="buscard">';
+      html += '<div class="section-title">한 번에 가는 노선 ' + directRouteCount + '개 · ' + esc(from.name) + ' → ' + esc(to.name) +
+        (list.length > directRouteCount ? ' · 하루 ' + list.length + '회' : '') + '</div><div class="buscard">';
       var nextMarked = false;
       list.forEach(function (it) {
         var r = it.route;
@@ -1767,21 +1882,29 @@ html.bigtext .is-kakao { font-size: 16px; }
         }
         html += '<div class="' + rowCls + '"><button type="button" class="busbtn" data-trip-route="' + esc(r.id) + '">' +
           '<span class="rno">' + esc(r.no) + '</span>' +
-          '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' +
-          '<span class="rtime"><span class="src-badge sched">시간표 예상</span> 기점 ' + esc(fmtHM(it.dep)) + ' 출발' +
-            (it.fromPass != null ? ' · 출발지 <span class="est">' + esc(passEstText(it.fromPass)) + '</span>' : '') +
-            (it.toPass != null ? ' · 도착지 <span class="est">' + esc(passEstText(it.toPass)) + '</span>' : '') +
+          '<span class="rbody"><span class="rpath">' + esc(r.start) + ' → ' + esc(r.end) + ' ' + kindBadgeHtml(r) + '</span>' +
+          '<span class="rtime"><span class="src-badge sched">시간표 예상</span>' +
+            (it.dep != null ? ' 기점 ' + esc(fmtHM(it.dep)) + ' 출발' : '') +
+            (r.viaText ? ' · ' + esc(r.viaText) + ' 경유' : '') +
+            (it.fromPass != null && !isIntercityRoute(r) ? ' · 출발지 <span class="est">' + esc(passEstText(it.fromPass)) + '</span>' : '') +
+            (it.toPass != null && !isIntercityRoute(r) ? ' · 도착지 <span class="est">' + esc(passEstText(it.toPass)) + '</span>' : '') +
             ' · <b>' + it.hops + '정거장 이동</b></span></span>' +
           '<span class="rt-wrap">' + tag + '</span></button></div>';
       });
       html += '</div>';
-      if (list.length >= 2) {
-        var tripCands = list.map(function (it) { return { r: it.route, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops }; });
+      if (directRouteCount >= 2) {
+        var seenCmp = {};
+        var tripCands = [];
+        list.forEach(function (it) {
+          if (seenCmp[it.route.id]) return;
+          seenCmp[it.route.id] = 1;
+          tripCands.push({ r: it.route, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops });
+        });
         state.compareList = tripCands;
         state.compareCtx = { type: 'trip' };
         state.compareRefs = { from: from, to: to };
         html += '<button type="button" class="cmp-toggle" data-compare-toggle aria-expanded="false">' +
-          '<span class="cmp-label">🗺️ 지도에서 노선 비교</span><span class="cmp-count">' + list.length + '개 노선</span><span class="cmp-caret" aria-hidden="true">▾</span></button>' +
+          '<span class="cmp-label">🗺️ 지도에서 노선 비교</span><span class="cmp-count">' + tripCands.length + '개 노선</span><span class="cmp-caret" aria-hidden="true">▾</span></button>' +
           '<div class="cmp-legend" id="cmpLegend" hidden>' + compareLegendHtml(tripCands) + '</div>';
       }
       html += '<p class="hint">‘기점 HH:MM 출발’은 시간표의 기점 출발 시각이고, ‘약 HH:MM 통과 예상’은 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 통과 시각이에요. ‘다음 버스’·‘운행 종료’도 이 예상 통과 시각을 기준으로 판단해요. ‘N정거장 이동’은 출발 정류장부터 도착 정류장까지의 정류장 수예요. 노선을 누르면 지도에서 출발→도착 구간을 강조해 보여드려요.</p>';
@@ -1789,7 +1912,7 @@ html.bigtext .is-kakao { font-size: 16px; }
       return;
     }
     var xfers = findTransfers(from, to);
-    html += '<div class="notice" style="margin:0 0 10px">‘' + esc(from.name) + ' → ' + esc(to.name) + '’ 직통 노선이 없어 <b>진안터미널·우화정류소 1회 환승</b> 경로를 찾았어요.</div>';
+    html += '<div class="notice" style="margin:0 0 10px">‘' + esc(from.name) + ' → ' + esc(to.name) + '’ 한 번에 가는 노선이 없어 <b>진안터미널·우화정류소 1회 환승</b> 경로를 찾았어요.</div>';
     if (xfers.length) {
       var seenLeg1 = {}, leg1Times = [];
       xfers.forEach(function (x) {
@@ -1870,7 +1993,8 @@ html.bigtext .is-kakao { font-size: 16px; }
         '<span class="cnt">' + esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선</span></button>';
     });
     html += '</div>';
-    html += '<div class="legend">위의 <b>권역</b>을 고르거나, 정류장·노선 이름을 검색해 보세요. ‘내 주변 정류장 찾기’를 누르면 현재 위치에서 가까운 정류장 5곳을 보여드려요.</div>';
+    html += '<div class="legend">위의 <b>권역</b>을 고르거나, 정류장·노선 이름을 검색해 보세요. ‘내 주변 정류장 찾기’를 누르면 현재 위치에서 가까운 정류장 5곳을 보여드려요.<br>' +
+      '<span class="kind-badge rural">농어촌(완행)</span> 무진장여객 농어촌버스 · <span class="kind-badge intercity">시외(직통)</span> 전북고속 등 시외버스 — 국토부 TAGO + 진안군 공식 시간표(군내버스 · 시외버스 26.8.1. 기준)</div>';
     viewEl.innerHTML = html;
   }
 
@@ -1888,10 +2012,11 @@ html.bigtext .is-kakao { font-size: 16px; }
     html += '</div>';
     html += '<div class="section-title">' + esc(AREA_NAME[areaId]) + '를 지나는 노선 ' + rlist.length + '개</div><div class="card">';
     rlist.forEach(function (r) {
+      var rd = routeDepartureMins(r);
       html += '<button type="button" class="list-row" data-route="' + esc(r.id) + '">' +
         '<span class="rno">' + esc(r.no) + '</span>' +
-        '<span class="sub">' + esc(r.start) + ' → ' + esc(r.end) + '</span>' +
-        '<span class="cnt">' + esc(fmtHM(parseTime(r.startTime))) + '</span></button>';
+        '<span class="sub">' + esc(r.start) + ' → ' + esc(r.end) + ' ' + kindBadgeHtml(r) + '</span>' +
+        '<span class="cnt">' + esc(fmtHM(rd.length ? rd[0] : parseTime(r.startTime))) + (rd.length > 1 ? ' · ' + rd.length + '회' : '') + '</span></button>';
     });
     html += '</div>';
     viewEl.innerHTML = html;
@@ -1986,30 +2111,48 @@ html.bigtext .is-kakao { font-size: 16px; }
       if (idx >= r.stops.length - 1) { terminalItems.push(r); return; }
       var m = toRef ? routeMatch(r, stopRef(s), toRef) : null;
       if (toRef && !m) return;
-      var dep = parseTime(r.startTime);
-      var pass = passMinutes(r, idx);
+      var deps = routeDepartureMins(r);
       var live = liveMap[r.id] || null;
-      var baseMin = pass != null ? pass : dep;
-      var ended = !live && (baseMin == null || baseMin < now);
-      items.push({
-        r: r, idx: idx, dep: dep, pass: pass, live: live, ended: ended,
-        hops: m ? m.hops : null, fromIdx: m ? m.fromIdx : null, toIdx: m ? m.toIdx : null,
-        dir: stopDirectionName(r, idx, s)
+      var routeItems = deps.map(function (dep) {
+        var pass = passMinutesAt(r, idx, dep);
+        return {
+          r: r, idx: idx, dep: dep, pass: pass, live: null, ended: false,
+          hops: m ? m.hops : null, fromIdx: m ? m.fromIdx : null, toIdx: m ? m.toIdx : null,
+          dir: stopDirectionName(r, idx, s)
+        };
+      });
+      if (live && routeItems.length) {
+        // 실시간 도착정보는 이 노선의 다음 회차(가장 임박한 예정 시각) 한 줄에 붙인다.
+        var target = null;
+        for (var k = 0; k < routeItems.length; k++) {
+          var pm = routeItems[k].pass != null ? routeItems[k].pass : routeItems[k].dep;
+          if (pm == null || pm >= now - 2) { target = routeItems[k]; break; }
+        }
+        if (!target) target = routeItems[routeItems.length - 1];
+        target.live = live;
+      }
+      routeItems.forEach(function (it) {
+        var baseMin = it.pass != null ? it.pass : it.dep;
+        it.ended = !it.live && (baseMin == null || baseMin < now);
+        items.push(it);
       });
     });
     terminalItems.sort(function (a, b) { return routeNum(a) - routeNum(b); });
     var boardTotal = items.length;
+    var boardRouteIds = [];
+    items.forEach(function (it) { if (boardRouteIds.indexOf(it.r.id) < 0) boardRouteIds.push(it.r.id); });
+    var boardRouteTotal = boardRouteIds.length;
     function passOf(it) { return it.pass != null ? it.pass : (it.dep != null ? it.dep : Infinity); }
     // '남은 버스' 탭: 지금부터 탈 수 있는 버스(실시간 도착 우선, 그다음 예상 시각 순)
     var remainingItems = items.filter(function (it) { return !it.ended; });
     remainingItems.sort(function (a, b) {
       if (!!a.live !== !!b.live) return a.live ? -1 : 1;
       if (a.live && b.live) return (a.live.arrivalMinutes || 0) - (b.live.arrivalMinutes || 0);
-      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.hops || 0) - (b.hops || 0);
+      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.dep || 0) - (b.dep || 0) || (a.hops || 0) - (b.hops || 0);
     });
     // '전체 시간표' 탭: 하루 전체를 이른 시각부터 순서대로 (지난 버스도 그대로, 시각 순)
     var allItems = items.slice().sort(function (a, b) {
-      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.hops || 0) - (b.hops || 0);
+      return passOf(a) - passOf(b) || routeNum(a.r) - routeNum(b.r) || (a.dep || 0) - (b.dep || 0) || (a.hops || 0) - (b.hops || 0);
     });
     var validTimes = items.map(function (it) { return it.pass != null ? it.pass : it.dep; }).filter(function (t) { return t != null; }).sort(function (a, b) { return a - b; });
     var firstMin = validTimes.length ? validTimes[0] : null;
@@ -2031,7 +2174,8 @@ html.bigtext .is-kakao { font-size: 16px; }
     html += '<header class="signboard sign-stop" data-signboard>' +
       '<span class="sign-kind">정류장</span>' +
       '<h2 class="vhead">' + esc(s.name) + '</h2>' +
-      '<p class="vsub"><b>' + esc(AREA_NAME[s.area] || '') + '</b> · 여기서 탈 수 있는 버스 ' + boardTotal + '개</p>' +
+      '<p class="vsub"><b>' + esc(AREA_NAME[s.area] || '') + '</b> · 여기서 탈 수 있는 버스 ' + boardTotal + '개' +
+        (boardRouteTotal !== boardTotal ? ' (노선 ' + boardRouteTotal + '개)' : '') + '</p>' +
       '</header>';
     if (isJinanEupStop(s)) html += marketHintHtml(true);
     html += '<div class="fav-row-head">' + favToggleHtml(favOfStop(s)) +
@@ -2076,13 +2220,14 @@ html.bigtext .is-kakao { font-size: 16px; }
         }
       }
       if (it.dep != null) metaExtra += '<span class="meta-dep">기점 ' + esc(fmtHM(it.dep)) + ' 출발</span>';
-      var toPassMin = (toRef && it.toIdx != null) ? passMinutes(r, it.toIdx) : null;
+      if (r.viaText) metaExtra += '<span class="meta-via">' + esc(r.viaText) + ' 경유</span>';
+      var toPassMin = (toRef && it.toIdx != null) ? passMinutesAt(r, it.toIdx, it.dep) : null;
       if (toPassMin != null) metaExtra += '<span class="to-pass">도착 <span class="est">' + esc(passEstText(toPassMin)) + '</span>' + (it.hops != null ? ' · <b>' + it.hops + '정거장 이동</b>' : '') + '</span>';
       return '<div class="' + rowCls + '"><button type="button" class="busbtn stopbtn" data-route="' + esc(r.id) + '" data-stop="' + esc(s.id) + '">' +
         '<span class="rno">' + esc(r.no) + '</span>' +
         '<span class="rbody">' +
           '<span class="rpath stop-dir"><b>' + esc(it.dir) + '</b> 방면</span>' +
-          '<span class="rtime stop-meta">' + badgeHtml + metaExtra + '</span>' +
+          '<span class="rtime stop-meta">' + kindBadgeHtml(r) + badgeHtml + metaExtra + '</span>' +
         '</span>' +
         '<span class="rt-wrap stop-when">' + etaHtml + whenHtml + '</span>' +
         '</button></div>';
@@ -2090,7 +2235,7 @@ html.bigtext .is-kakao { font-size: 16px; }
 
     var listHtml = '';
     if (!items.length) {
-      if (toRef) listHtml = '<div class="empty">이 도착지로 가는 직통 노선이 없어요.<br>다른 도착지로 검색하거나, 홈의 출발→도착 찾기에서 환승 경로를 확인해 보세요.</div>';
+      if (toRef) listHtml = '<div class="empty">이 도착지로 한 번에 가는 버스가 없어요.<br>다른 도착지로 검색하거나, 홈의 출발→도착 찾기에서 환승 경로를 확인해 보세요.</div>';
       else if (terminalItems.length) listHtml = '<div class="empty">여기서는 타는 버스가 없어요.<br>이 정류장에 도착해 끝나는 버스(종점·하차 전용)만 ' + terminalItems.length + '개 있어요.</div>';
       else listHtml = '<div class="empty">이 정류장을 지나는 노선 정보가 없어요.</div>';
     } else if (tab === 'remaining') {
@@ -2119,7 +2264,12 @@ html.bigtext .is-kakao { font-size: 16px; }
     html += listHtml;
 
     if (toRef && items.length >= 2) {
-      var stopCands = items.filter(function (it) { return it.toIdx != null; }).map(function (it) { return { r: it.r, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops }; });
+      var stopSeen = {}, stopCands = [];
+      items.forEach(function (it) {
+        if (it.toIdx == null || stopSeen[it.r.id]) return;
+        stopSeen[it.r.id] = 1;
+        stopCands.push({ r: it.r, fromIdx: it.fromIdx, toIdx: it.toIdx, hops: it.hops });
+      });
       if (stopCands.length >= 2) {
         state.compareList = stopCands;
         state.compareCtx = { type: 'stop', id: id };
@@ -2143,6 +2293,7 @@ html.bigtext .is-kakao { font-size: 16px; }
             }).join('') + '</ul>'
           : '') +
         '<p>※ ‘시간표 예상’ 시각은 기점 출발 시각과 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 통과 시각이에요. 예상 시각이 지난 버스는 ‘출발 완료(예상)’으로 표시해요. 실제 운행은 교통 상황에 따라 달라질 수 있어요.</p>' +
+        '<p class="legend">🚌 <span class="kind-badge rural">농어촌(완행)</span> 무진장여객 농어촌버스(국토부 TAGO + 진안군 공식 시간표) · <span class="kind-badge intercity">시외(직통)</span> 전북고속 등 시외버스(진안군 공식 시간표 26.8.1. 기준)를 구분한 배지예요.</p>' +
         '<p class="legend">🟢 <b>실시간</b> 배지는 국토교통부 TAGO 버스도착정보(BIS)가 연동될 때 표시되고, 연동되지 않으면 <b>시간표 예상</b>으로 안내해요.</p>' +
       '</div></details>';
     html += techHtml;
@@ -2227,10 +2378,15 @@ html.bigtext .is-kakao { font-size: 16px; }
       '<p class="vsub"><b>' + esc(r.start) + '</b><span class="sign-arrow" aria-hidden="true">→</span><b>' + esc(r.end) + '</b></p>' +
       '</header>';
     if (isJinanEupRoute(r)) html += marketHintHtml(true);
+    var rDeps = routeDepartureMins(r);
     html += '<div class="route-meta">' +
-      '<span class="pill">' + esc(r.type || '버스') + '</span>' +
-      '<span class="pill">' + esc(fmtHM(parseTime(r.startTime))) + ' 기점 출발</span>' +
+      '<span class="pill">' + esc(r.type || '버스') + '</span>' + kindBadgeHtml(r) +
+      '<span class="pill">' + esc(fmtHM(rDeps.length ? rDeps[0] : parseTime(r.startTime))) + ' 기점 출발</span>' +
       '<span class="pill">' + r.stops.length + '개 정류장</span></div>';
+    if (r.viaText) html += '<p class="vsub">' + esc(r.viaText) + ' 경유</p>';
+    if (rDeps.length > 1) {
+      html += '<div class="dep-list"><b>운행 시각 ' + rDeps.length + '회</b> ' + rDeps.map(function (m) { return '<span class="dep-chip">' + fmtHM(m) + '</span>'; }).join(' ') + '</div>';
+    }
     if (mt) {
       html += '<div class="tripnote">출발 <b>' + esc(fromRef.name) + '</b> → 도착 <b>' + esc(toRef.name) + '</b> · ' + mt.hops + '정거장 이동</div>';
     }
