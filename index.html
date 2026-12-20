@@ -129,17 +129,87 @@ a { color: inherit; }
 .top .meta { grid-column: 2 / -1; grid-row: 3; margin: 0; font-size: 12.5px; color: var(--quiet); }
 @media (max-width: 340px) { .top .tagline { grid-column: 1 / -1; } }
 
+/* ── 진안 감성 히어로 배너 (첫 화면 상단 · 컴팩트 110~140px) ─────── */
+.hero {
+  position: relative;
+  margin: 10px 12px 8px;
+  min-height: 124px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #FAF7F0;
+  border: 1px solid rgb(30 86 49 / .14);
+  box-shadow: 0 12px 28px -16px rgb(30 86 49 / .38), 0 2px 8px rgb(60 45 20 / .06);
+  display: flex;
+}
+.hero-art {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 72% 44%;
+  display: block;
+}
+.hero-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(250 247 240 / .98) 0%, rgb(250 247 240 / .94) 36%, rgb(250 247 240 / .72) 55%, rgb(250 247 240 / .14) 78%, rgb(250 247 240 / 0) 100%);
+}
+.hero-inner { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; min-width: 0; }
+.hero .top { padding: 12px 16px 2px; row-gap: 2px; }
+.hero-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 4px 16px 11px;
+}
+.hero-greet {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin: 0; padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .82); color: var(--key);
+  font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
+  box-shadow: 0 1px 4px rgb(60 45 20 / .08), inset 0 0 0 1px rgb(30 86 49 / .10);
+}
+.hero-greet .hero-sun { font-size: 12px; line-height: 1; }
+.hero .market-hint {
+  margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; line-height: 1.35;
+  background: rgb(255 246 218 / .92);
+}
+.hero .market-hint .market-dot { width: 7px; height: 7px; }
+@media (prefers-color-scheme: dark) {
+  .hero {
+    background: #232a22;
+    border-color: rgb(108 196 140 / .22);
+    box-shadow: 0 12px 28px -16px rgb(0 0 0 / .7), 0 2px 8px rgb(0 0 0 / .28);
+  }
+  .hero-art { filter: brightness(.74) saturate(.92) contrast(1.02); object-position: 76% 44%; }
+  .hero-shade {
+    background: linear-gradient(90deg, rgb(20 22 20 / .96) 0%, rgb(20 22 20 / .90) 38%, rgb(20 22 20 / .64) 57%, rgb(20 22 20 / .12) 80%, rgb(20 22 20 / 0) 100%);
+  }
+  .hero-greet {
+    background: rgb(20 22 20 / .62);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(108 196 140 / .28);
+  }
+  .hero .market-hint { background: rgb(60 48 20 / .72); }
+}
+/* 상세 화면에서는 히어로 일러스트·인사 줄을 접고 상단 헤더만 남긴다. */
+.hero.compact {
+  min-height: 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; display: block;
+}
+.hero.compact .hero-art, .hero.compact .hero-shade, .hero.compact .hero-row { display: none; }
+.hero.compact .top { padding: 18px 18px 8px; row-gap: 3px; }
+html.bigtext .hero-greet { font-size: 14px; }
+html.bigtext .hero .market-hint { font-size: 14px; }
+
 /* ── 검색 ─────────────────────────────── */
 .searchbox { margin: 6px 18px 10px; position: relative; }
 .searchbox input {
-  width: 100%; min-height: 46px; padding: 0 14px;
-  border: 0; border-radius: var(--radius-s);
+  width: 100%; min-height: 46px; padding: 0 16px;
+  border: 1px solid var(--fill-2); border-radius: 16px;
   background: var(--card); color: var(--text);
+  box-shadow: 0 2px 10px rgb(60 45 20 / .05);
   font-size: 15px; outline: none;
   appearance: none; -webkit-appearance: none;
 }
 .searchbox input::placeholder { color: var(--faint); }
-.searchbox input:focus { box-shadow: 0 0 0 2px var(--key); }
+.searchbox input:focus { border-color: var(--key); box-shadow: 0 0 0 2px rgb(30 86 49 / .25), 0 2px 10px rgb(60 45 20 / .05); }
 .results {
   margin-top: 6px; background: var(--card); border-radius: var(--radius-s);
   overflow: hidden; box-shadow: 0 8px 28px rgb(0 0 0 / .14);
@@ -179,8 +249,9 @@ a { color: inherit; }
 .primary {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   margin: 0 18px 10px; min-height: 48px; padding: 0 16px;
-  border-radius: var(--radius-s);
+  border-radius: 16px;
   background: var(--key); color: var(--on-key);
+  box-shadow: 0 8px 18px -12px rgb(30 86 49 / .65);
   font-size: 15px; font-weight: 700;
   transition: transform 120ms ease-out;
 }
@@ -194,60 +265,22 @@ a { color: inherit; }
 .chip {
   flex: none; min-height: 38px; padding: 0 14px;
   border-radius: 999px; background: var(--card); color: var(--text);
+  border: 1px solid rgb(228 223 210 / .85);
+  box-shadow: 0 1px 4px rgb(60 45 20 / .04);
   font-size: 13.5px; font-weight: 600; white-space: nowrap;
   transition: transform 120ms ease-out;
 }
+@media (prefers-color-scheme: dark) { .chip { border-color: rgb(255 255 255 / .1); box-shadow: none; } .chip.on { border-color: transparent; } }
 .chip:active { transform: scale(.96); }
-.chip.on { background: var(--key); color: var(--on-key); }
-.chip .chip-home { margin-right: 3px; }
-
-/* ── 우리 동네 (직접 선택 + 자동 기억) ─────── */
-.homebar {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
-  margin: 0 18px 8px; padding: 8px 10px 8px 12px;
-  border-radius: 16px; background: var(--green-bg); border: 1.5px solid var(--key);
-}
-.homebar .home-lbl { flex: none; font-size: 14px; font-weight: 800; color: var(--key); white-space: nowrap; }
-.homebar .home-select-wrap { position: relative; flex: 1 1 140px; min-width: 0; }
-.homebar select {
-  width: 100%; min-height: 46px; padding: 0 36px 0 12px;
-  border-radius: 12px; border: 0; background: var(--card); color: var(--text);
-  font-size: 16px; font-weight: 800; outline: none;
-  appearance: none; -webkit-appearance: none; cursor: pointer;
-}
-.homebar select:focus { box-shadow: 0 0 0 2px var(--key); }
-.homebar .home-caret {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  font-size: 12px; color: var(--quiet); pointer-events: none;
-}
-.homebar .home-status { flex: 1 1 100%; margin: 0 2px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
-.homebar.saved .home-status { color: var(--green); font-weight: 700; }
-
-/* 우리 동네로 고정 안내 (권역 화면) */
-.home-fix {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-s);
-  background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700;
-}
-.home-fix button {
-  margin-left: auto; flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px;
-  background: var(--card); color: var(--text); font-size: 13px; font-weight: 800;
-  border: 1px solid var(--fill-2);
-}
-.home-fix-btn {
-  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
-  min-height: 48px; margin: 0 0 10px; padding: 0 14px; border-radius: var(--radius-s);
-  background: var(--card); color: var(--key); font-size: 14px; font-weight: 800;
-  border: 1.5px solid var(--key);
-}
-.home-fix-btn:active, .home-fix button:active { transform: scale(.98); }
+.chip.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 
 /* ── 출발지·도착지 길찾기 ─────────────── */
 .tripbar { margin: 0 18px 10px; display: flex; align-items: stretch; gap: 8px; }
 .trip-field {
-  flex: 1; min-width: 0; min-height: 52px; padding: 6px 12px;
+  flex: 1; min-width: 0; min-height: 52px; padding: 6px 14px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
-  border-radius: var(--radius-s); background: var(--card); color: var(--text);
+  border-radius: 16px; background: var(--card); color: var(--text);
+  border: 1px solid var(--fill-2); box-shadow: 0 2px 10px rgb(60 45 20 / .05);
   text-align: left; transition: transform 120ms ease-out;
 }
 .trip-field:active { transform: scale(.98); }
@@ -294,8 +327,8 @@ body.pick-sheet .panel {
   background: var(--ground); overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 body.pick-sheet .mapwrap { visibility: hidden; }
+body.pick-sheet .panel > .hero,
 body.pick-sheet .panel > .top,
-body.pick-sheet .panel > .homebar,
 body.pick-sheet .panel > .install-bar,
 body.pick-sheet .panel > .market-hint,
 body.pick-sheet .panel > #globalSearchBox,
@@ -349,7 +382,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 /* ── 본문 ─────────────────────────────── */
 #view { padding: 0 18px 8px; flex: 1 0 auto; }
 .section-title { font-size: 13px; color: var(--quiet); font-weight: 600; margin: 14px 2px 6px; display: flex; align-items: center; gap: 6px; }
-.card { background: var(--card); border-radius: var(--radius); padding: 6px 0; }
+.card { background: var(--card); border-radius: var(--radius); padding: 6px 0; box-shadow: 0 2px 12px rgb(60 45 20 / .05); }
 .list-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 48px; padding: 8px 16px; text-align: left;
@@ -412,7 +445,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 
 /* 진안장(4·9일) 생활 힌트 */
 .market-hint {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 6px;
   margin: 0 18px 10px; padding: 8px 14px;
   border-radius: var(--radius-s);
   background: var(--amber-bg); color: var(--amber);
@@ -610,7 +643,7 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 .map-expand-btn.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 .mapwrap.expanded { position: fixed; inset: 0; z-index: 1500; height: auto; min-height: 0; }
 /* ── 홈 기본 지도 접힘 + 🗺️ 지도 보기 토글 ──
-   첫 화면(홈·우리 동네)에서는 핵심 검색이 바로 보이도록 지도를 기본으로 접어 둔다.
+   첫 화면(홈·권역)에서는 핵심 검색이 바로 보이도록 지도를 기본으로 접어 둔다.
    사용자가 ‘🗺️ 지도 보기’를 누르면 펼치고 ‘🗺️ 지도 닫기’로 다시 접는다. */
 body.map-collapsed .mapwrap { display: none; }
 @media (min-width: 861px) {
@@ -620,9 +653,10 @@ body.map-collapsed .mapwrap { display: none; }
 .map-toggle {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   margin: 0 18px 10px; min-height: 46px; padding: 0 16px;
-  border-radius: var(--radius-s);
+  border-radius: 16px;
   background: var(--card); color: var(--key);
   border: 1.5px solid var(--key);
+  box-shadow: 0 2px 10px rgb(60 45 20 / .05);
   font-size: 14.5px; font-weight: 800;
   transition: transform 120ms ease-out;
 }
@@ -778,11 +812,6 @@ html.bigtext .all-tt-head { font-size: 16px; }
 html.bigtext .all-tt-head span, html.bigtext .night-note { font-size: 15px; }
 html.bigtext .tech-details > summary { font-size: 16px; min-height: 54px; }
 html.bigtext .tech-body { font-size: 14.5px; }
-html.bigtext .homebar .home-lbl { font-size: 16px; }
-html.bigtext .homebar select { font-size: 19px; min-height: 52px; }
-html.bigtext .homebar .home-status { font-size: 14px; }
-html.bigtext .home-fix { font-size: 15px; }
-html.bigtext .home-fix button, html.bigtext .home-fix-btn { font-size: 15.5px; min-height: 50px; }
 html.bigtext .place-head .res-name { font-size: 18px; }
 html.bigtext .place-head .res-sub { font-size: 14px; }
 html.bigtext .place-near { font-size: 14.5px; }
@@ -792,8 +821,9 @@ html.bigtext .place-stop .ps-dist { font-size: 14px; }
 /* ── 앱처럼 쓰기(홈 화면에 추가) ───────────── */
 .install-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin: 0 18px 10px; padding: 8px 10px 8px 14px; border-radius: var(--radius-s);
+  margin: 0 18px 10px; padding: 8px 10px 8px 14px; border-radius: 16px;
   background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700;
+  box-shadow: 0 2px 10px rgb(60 45 20 / .04);
 }
 .install-bar .install-ico { flex: none; }
 .install-bar .install-txt { flex: 1 1 120px; min-width: 0; }
@@ -855,32 +885,29 @@ html.bigtext .is-kakao { font-size: 16px; }
 <body class="map-collapsed">
 <div class="app">
   <aside class="panel" id="panel">
-    <header class="top">
-      <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
-      <h1>진안 버스</h1>
-      <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
-      <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 확인하세요</p>
-      <p class="meta" id="metaLine">오늘의 버스 안내</p>
-    </header>
-
-    <div class="homebar" id="homeAreaBar" aria-label="우리 동네 설정">
-      <label class="home-lbl" for="homeAreaSelect">🏡 우리 동네</label>
-      <span class="home-select-wrap">
-        <select id="homeAreaSelect" aria-label="우리 동네 선택">
-          <option value="">전체 (초기화)</option>
-        </select>
-        <span class="home-caret" aria-hidden="true">▾</span>
-      </span>
-      <span class="home-status" id="homeAreaStatus">동네를 고르면 다음에도 이 동네로 열려요</span>
-    </div>
+    <section class="hero" id="homeHero" aria-label="진안 버스 홈 배너">
+      <img class="hero-art" src="hero-jinan.webp" alt="" width="1100" height="472" decoding="async">
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <header class="top">
+          <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
+          <h1>진안 버스</h1>
+          <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
+          <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 확인하세요</p>
+          <p class="meta" id="metaLine">오늘의 버스 안내</p>
+        </header>
+        <div class="hero-row">
+          <p class="hero-greet" id="heroGreetRow"><span class="hero-sun" aria-hidden="true">☀️</span><span id="heroGreet">좋은 아침이에요</span></p>
+          <div class="market-hint" id="marketHint" role="note" hidden></div>
+        </div>
+      </div>
+    </section>
 
     <div class="install-bar" id="installBar">
       <span class="install-ico" aria-hidden="true">📲</span>
       <span class="install-txt">바탕화면에 추가하면 앱처럼 열려요</span>
       <button type="button" class="install-btn" id="installAppBtn" title="앱처럼 쓰기 · 바탕화면 추가">앱처럼 쓰기</button>
     </div>
-
-    <div class="market-hint" id="marketHint" role="note" hidden></div>
 
     <div class="searchbox" id="globalSearchBox">
       <input id="search" type="search" enterkeyhint="search" autocomplete="off"
@@ -1138,6 +1165,17 @@ html.bigtext .is-kakao { font-size: 16px; }
     var date = (d instanceof Date) ? d : new Date();
     return greetingForHour(date.getHours());
   }
+  // 히어로 배너의 따뜻한 한 줄 인사 (짧고 정겨운 말)
+  function heroGreetingForHour(hour) {
+    var h = ((Number(hour) % 24) + 24) % 24;
+    if (h >= 5 && h <= 8) return '좋은 아침이에요';
+    if (h >= 9 && h <= 17) return '따뜻한 오후예요';
+    return '오늘도 수고 많으셨어요';
+  }
+  function heroGreetingForDate(d) {
+    var date = (d instanceof Date) ? d : new Date();
+    return heroGreetingForHour(date.getHours());
+  }
   // 진안장은 5일마다 서는 장 — 4·9·14·19·24·29일(일자 끝자리 4·9)에 연다.
   function isMarketDay(d) {
     var date = (d == null) ? new Date() : (d instanceof Date ? d : new Date(d));
@@ -1162,6 +1200,8 @@ html.bigtext .is-kakao { font-size: 16px; }
   function updateMetaLine() {
     var el = document.getElementById('metaLine');
     if (el) el.textContent = greetingForDate(new Date());
+    var hg = document.getElementById('heroGreet');
+    if (hg) hg.textContent = heroGreetingForDate(new Date());
   }
   function updateMarketHint(show) {
     var el = document.getElementById('marketHint');
@@ -1170,32 +1210,6 @@ html.bigtext .is-kakao { font-size: 16px; }
     el.hidden = !on;
     el.innerHTML = on ? '<span class="market-dot" aria-hidden="true"></span>' + MARKET_HINT_TEXT : '';
   }
-  /* ── 우리 동네 (직접 선택 + 자동 기억) ───────
-     상단의 ‘우리 동네’ 선택이나 읍·면 권역 칩으로 고른 동네를 localStorage(jinan_bus_home_area)에
-     저장하고, 다음 접속 때 그 동네 권역 화면·지도 중심·주변 정류장으로 바로 열어준다.
-     저장값이 없으면 기존처럼 전체/진안읍 중심 기본 화면으로 연다. */
-  var HOME_AREA_KEY = 'jinan_bus_home_area';
-  var HOME_AREAS = [
-    { id: 'jinan', name: '진안읍' },
-    { id: 'bugwi', name: '부귀면' },
-    { id: 'maryeong', name: '마령면' },
-    { id: 'baegun', name: '백운면' },
-    { id: 'seongsu', name: '성수면' },
-    { id: 'jeongcheon', name: '정천면' },
-    { id: 'jucheon', name: '주천면' },
-    { id: 'yongdam', name: '용담면' },
-    { id: 'sangjeon', name: '상전면' },
-    { id: 'ancheon', name: '안천면' },
-    { id: 'donghyang', name: '동향면' }
-  ];
-  function homeAreaName(id) {
-    for (var i = 0; i < HOME_AREAS.length; i++) if (HOME_AREAS[i].id === id) return HOME_AREAS[i].name;
-    return '';
-  }
-  var savedHomeArea = (function () {
-    var v = storageGet(HOME_AREA_KEY);
-    return v && homeAreaName(v) ? v : '';
-  })();
 
   /* ── 장소·가게 검색 — 오프라인 진안 주요 시설 사전 ───────────────
      좌표는 카카오맵 장소 조회(2026-12-20)와 진안군 버스정류장 좌표 기준.
@@ -1283,6 +1297,9 @@ html.bigtext .is-kakao { font-size: 16px; }
   window.JinanBus = {
     greetingForHour: greetingForHour,
     greetingForDate: greetingForDate,
+    heroGreetingForHour: heroGreetingForHour,
+    heroGreetingForDate: heroGreetingForDate,
+    heroImage: 'hero-jinan.webp',
     isMarketDay: isMarketDay,
     isJinanEupStop: isJinanEupStop,
     isJinanEupRoute: isJinanEupRoute,
@@ -1303,9 +1320,7 @@ html.bigtext .is-kakao { font-size: 16px; }
         stops: r.stops.map(function (s) { return s.name; }) };
     },
     allRoutes: function () { return routes.map(function (r) { return r.id; }); },
-    homeAreaKey: HOME_AREA_KEY,
-    homeAreas: HOME_AREAS.map(function (a) { return { id: a.id, name: a.name }; }),
-    homeAreaCenter: function (id) {
+    areaCenter: function (id) {
       var list = stops.filter(function (s) { return s.area === id; });
       var c = areaOfficeCenter(id, list) || areaCoreCenter(list);
       return c ? { lat: c.lat, lng: c.lng, name: c.name || null, kind: c.kind || 'core' } : null;
@@ -1700,10 +1715,10 @@ html.bigtext .is-kakao { font-size: 16px; }
     });
   }
 
-  /* 우리 동네(권역) 지도 — 면 전체 외곽 정류장까지 다 맞추느라 줌 11~12로 축소되거나, 노선 밀집도만 따라가
+  /* 권역 지도 — 면 전체 외곽 정류장까지 다 맞추느라 줌 11~12로 축소되거나, 노선 밀집도만 따라가
      부귀면이 면사무소가 아닌 장승마을 쪽으로 잡히지 않도록, 11개 읍·면은 실제 면사무소/행정복지센터
      (또는 대표 중심 정류장)를 중심으로 잡고 고정 배율(AREA_VIEW_ZOOM = 14)로 보여준다. */
-  var AREA_VIEW_ZOOM = 14;       // 우리 동네 지도 고정 배율 — 면사무소 주변 길목·인접 정류장이 여유 있게 보이는 배율
+  var AREA_VIEW_ZOOM = 14;       // 권역 지도 고정 배율 — 면사무소 주변 길목·인접 정류장이 여유 있게 보이는 배율
   var AREA_CORE_RADIUS_M = 1200; // (행정 중심이 없는 권역용) 핵심 정류장 밀집 구역 판정 반경(m)
 
   // 11개 읍·면의 지도 중심:
@@ -1714,7 +1729,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   //  3) 진안읍은 진안터미널·진안군청 일대(HOME_VIEW_CENTER)
   //  4) 그 밖의 권역(마이산·전주·관촌·장수)은 areaCoreCenter() 노선 가중 중심
   function areaOfficeCenter(areaId, list) {
-    var an = homeAreaName(areaId);
+    var an = AREA_NAME[areaId];
     if (!an) return null;
     var officeStops = (list || []).filter(function (s) {
       return s.lat && s.lng && /(면사무소|읍사무소|행정복지센터|주민센터)/.test(s.name || '');
@@ -1942,7 +1957,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   if (mainMapExpandBtn) mainMapExpandBtn.addEventListener('click', function () { toggleMapExpand(this); });
 
   /* ── 홈 지도 접기/펼치기 (첫 화면은 지도 접힘 기본) ──
-     홈·우리 동네 화면에서는 핵심 검색(출발·도착 검색, 내 주변 정류장, 자주 찾는 정류장, 권역 칩)이
+     홈·권역 화면에서는 핵심 검색(출발·도착 검색, 내 주변 정류장, 자주 찾는 정류장, 권역 칩)이
      첫 화면에 바로 보이도록 지도를 기본으로 접어 둔다. 사용자가 ‘🗺️ 지도 보기’를 누르면 펼치고
      ‘🗺️ 지도 닫기’로 다시 접는다. 노선·정류장·검색 결과 등 지도 핀/경로가 필요한 화면에서는
      지도를 그대로 보여주고, 홈으로 돌아오면 사용자가 지도 보기를 켠 게 아닌 이상 기본 접힘을 유지한다. */
@@ -1979,10 +1994,8 @@ html.bigtext .is-kakao { font-size: 16px; }
   if (homeMapToggleBtn) homeMapToggleBtn.addEventListener('click', function () { toggleHomeMap(); });
 
   /* ── 상태 / 뷰 ────────────────────────── */
-  // 저장된 ‘우리 동네’가 있으면 그 동네 권역 화면·지도로 바로 시작한다. 없으면 기존 기본(전체·진안읍 중심).
-  var initialState = savedHomeArea
-    ? { area: savedHomeArea, view: { type: 'area', id: savedHomeArea } }
-    : { area: 'all', view: { type: 'home' } };
+  // 첫 화면은 항상 전체·홈(진안읍 중심 줌 14). 권역은 상단 권역 칩으로 골라 본다.
+  var initialState = { area: 'all', view: { type: 'home' } };
   var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false };
   var trip = { from: null, to: null };
   var viewEl = document.getElementById('view');
@@ -1995,48 +2008,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   var globalSearchBox = document.getElementById('globalSearchBox');
   var nearBtn = document.getElementById('nearBtn');
   var areaChipsEl = document.getElementById('areaChips');
-  var homeAreaBar = document.getElementById('homeAreaBar');
-  var homeAreaSelect = document.getElementById('homeAreaSelect');
-  var homeAreaStatus = document.getElementById('homeAreaStatus');
-  function renderHomeAreaBar() {
-    if (!homeAreaSelect) return;
-    if (homeAreaSelect.options.length <= 1) {
-      HOME_AREAS.forEach(function (a) {
-        var op = document.createElement('option');
-        op.value = a.id;
-        op.textContent = a.name;
-        homeAreaSelect.appendChild(op);
-      });
-    }
-    homeAreaSelect.value = savedHomeArea || '';
-    if (homeAreaBar) homeAreaBar.classList.toggle('saved', !!savedHomeArea);
-    if (homeAreaStatus) {
-      homeAreaStatus.textContent = savedHomeArea
-        ? '🏡 ' + homeAreaName(savedHomeArea) + '으로 저장됨 · 앱을 다시 열어도 이 동네로 열려요'
-        : '동네를 고르면 다음에도 이 동네로 열려요';
-    }
-  }
-  function persistHomeArea(areaId) {
-    savedHomeArea = (areaId && homeAreaName(areaId)) ? areaId : '';
-    if (savedHomeArea) storageSet(HOME_AREA_KEY, savedHomeArea);
-    else storageRemove(HOME_AREA_KEY);
-    renderHomeAreaBar();
-  }
-  if (homeAreaSelect) homeAreaSelect.addEventListener('change', function () {
-    var val = homeAreaSelect.value;
-    if (!val) {
-      // ‘전체 (초기화)’ — 저장된 우리 동네를 지우고 기본 홈 화면으로 돌아간다.
-      persistHomeArea('');
-      state.area = 'all';
-      state.view = { type: 'home' };
-      state.history = [];
-      renderChips();
-      render();
-      return;
-    }
-    persistHomeArea(val);
-    selectArea(val);
-  });
+  var heroEl = document.getElementById('homeHero');
 
   function openPicker(which) {
     pushView({ type: 'pick', which: which });
@@ -2078,12 +2050,13 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (!picking) cancelPlaceApi();
     syncPickSheet();
     applyHomeMapState();
+    // 히어로 배너는 홈·권역 화면에서 일러스트와 인사 줄까지, 상세 화면에서는 컴팩트 헤더만 보여준다.
+    if (heroEl) heroEl.classList.toggle('compact', !(v === 'home' || v === 'area'));
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
     if (tripbar) tripbar.hidden = !tripVisible;
     if (globalSearchBox) globalSearchBox.hidden = picking;
     if (nearBtn) nearBtn.hidden = picking;
     if (areaChipsEl) areaChipsEl.hidden = picking;
-    if (homeAreaBar) homeAreaBar.hidden = picking;
     if (tripFromVal) tripFromVal.textContent = trip.from ? trip.from.name : '출발지를 고르세요';
     if (tripToVal) tripToVal.textContent = trip.to ? trip.to.name : '어디로 가시나요?';
     var fb = document.getElementById('tripFromBtn'), tb = document.getElementById('tripToBtn');
@@ -2165,20 +2138,14 @@ html.bigtext .is-kakao { font-size: 16px; }
     var wrap = document.getElementById('areaChips');
     var html = '<button type="button" class="chip' + (state.area === 'all' ? ' on' : '') + '" data-area="all" role="tab">전체</button>';
     DATA.meta.areas.forEach(function (a) {
-      var isHome = a.id === savedHomeArea;
-      html += '<button type="button" class="chip' + (state.area === a.id ? ' on' : '') + (isHome ? ' home' : '') + '" data-area="' + esc(a.id) + '" role="tab"' +
-        (isHome ? ' title="우리 동네로 저장됨"' : '') + '>' +
-        (isHome ? '<span class="chip-home" aria-label="우리 동네">🏡</span>' : '') + esc(a.name) + '</button>';
+      html += '<button type="button" class="chip' + (state.area === a.id ? ' on' : '') + '" data-area="' + esc(a.id) + '" role="tab">' + esc(a.name) + '</button>';
     });
     wrap.innerHTML = html;
   }
   document.getElementById('areaChips').addEventListener('click', function (e) {
     var b = e.target.closest('[data-area]');
     if (!b) return;
-    var aid = b.getAttribute('data-area');
-    // 읍·면 권역 칩을 누르면 그 동네가 ‘우리 동네’로 바로 저장·연동된다. (전체·마이산·전주·장수 칩은 저장값 유지)
-    if (homeAreaName(aid)) persistHomeArea(aid);
-    selectArea(aid);
+    selectArea(b.getAttribute('data-area'));
   });
 
   function render() {
@@ -2661,15 +2628,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     var rlist = routes.filter(function (r) { return r.areas && r.areas.indexOf(areaId) >= 0; }).sort(function (a, b) { return routeNum(a) - routeNum(b); });
     if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitAreaStops(list, areaId); }
     var html = '';
-    if (homeAreaName(areaId)) {
-      if (savedHomeArea === areaId) {
-        html += '<div class="home-fix on" role="status">🏡 우리 동네로 저장됨 · 앱을 다시 열어도 ' + esc(AREA_NAME[areaId]) + '으로 열려요' +
-          '<button type="button" data-home-clear>우리 동네 해제</button></div>';
-      } else {
-        html += '<button type="button" class="home-fix-btn" data-set-home="' + esc(areaId) + '">🏡 이 동네를 우리 동네로 저장</button>';
-      }
-    }
-    html += '<div class="section-title">' + (savedHomeArea === areaId ? '🏡 ' + esc(AREA_NAME[areaId]) + ' 우리 동네 정류장 ' : esc(AREA_NAME[areaId]) + ' 정류장 ') + list.length + '곳</div><div class="card">';
+    html += '<div class="section-title">' + esc(AREA_NAME[areaId]) + ' 정류장 ' + list.length + '곳</div><div class="card">';
     list.forEach(function (s) {
       html += '<button type="button" class="list-row" data-stop="' + esc(s.id) + '">' +
         '<span class="nm">' + esc(s.name) + (s.no ? ' <span class="sub">' + esc(s.no) + '</span>' : '') + '</span>' +
@@ -3096,10 +3055,6 @@ html.bigtext .is-kakao { font-size: 16px; }
   /* ── 뷰 내부 클릭 처리 ─────────────────── */
   viewEl.addEventListener('click', function (e) {
     var closest = e.target.closest ? function (sel) { return e.target.closest(sel); } : function () { return null; };
-    var setHomeB = closest('[data-set-home]');
-    if (setHomeB) { persistHomeArea(setHomeB.getAttribute('data-set-home')); renderChips(); render(); return; }
-    var clearHomeB = closest('[data-home-clear]');
-    if (clearHomeB) { persistHomeArea(''); renderChips(); render(); return; }
     var gotob = closest('[data-goto-stop]');
     if (gotob) { selectStop(gotob.getAttribute('data-goto-stop')); return; }
     var delb = closest('[data-fav-del]');
@@ -3412,7 +3367,6 @@ html.bigtext .is-kakao { font-size: 16px; }
   }
 
   /* ── 시작 ─────────────────────────────── */
-  renderHomeAreaBar();
   renderChips();
   render();
   window.addEventListener('hashchange', function () {});
