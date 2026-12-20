@@ -136,7 +136,7 @@ a { color: inherit; }
   border: 0; border-radius: var(--radius-s);
   background: var(--card); color: var(--text);
   font-size: 15px; outline: none;
-  appearance: none;
+  appearance: none; -webkit-appearance: none;
 }
 .searchbox input::placeholder { color: var(--faint); }
 .searchbox input:focus { box-shadow: 0 0 0 2px var(--key); }
@@ -268,6 +268,56 @@ a { color: inherit; }
 .tripnote { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700; }
 .pickbox { margin: 0 0 10px; }
 .chips.inview { padding: 0 0 10px; margin: 0; }
+
+/* ── 출발·도착 검색 (모바일 검색 시트 공통 구조) ─────────── */
+.pick-sticky { position: relative; }
+.pick-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pick-top .back { flex: none; margin: 0; }
+.pick-top .vhead { margin: 0; min-width: 0; }
+.pick-form { margin: 0 0 10px; }
+.pick-input-row { display: flex; align-items: stretch; gap: 6px; }
+.searchbox .pick-input-row input { flex: 1 1 auto; width: auto; min-width: 0; }
+.pick-submit {
+  flex: none; min-height: 46px; padding: 0 14px; border-radius: var(--radius-s);
+  background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 800; white-space: nowrap;
+  transition: transform 120ms ease-out;
+}
+.pick-submit:active { transform: scale(.96); }
+
+/* 모바일 검색 시트 (≤900px · JS가 좁은 화면에서만 body.pick-sheet를 붙인다):
+   출발·도착 카드를 누르면 지도·헤더·출발/도착 카드를 숨기고 화면 전체를 검색 시트로 써서
+   입력창이 화면 최상단 바로 아래에 오고 검색 결과가 바로 이어 보이게 한다. */
+body.pick-sheet .panel {
+  position: fixed; inset: 0; z-index: 2500;
+  width: 100%; max-width: none; height: 100dvh; min-height: 0;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  background: var(--ground); overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+body.pick-sheet .mapwrap { visibility: hidden; }
+body.pick-sheet .panel > .top,
+body.pick-sheet .panel > .homebar,
+body.pick-sheet .panel > .install-bar,
+body.pick-sheet .panel > .market-hint,
+body.pick-sheet .panel > #globalSearchBox,
+body.pick-sheet .panel > .tripbar,
+body.pick-sheet .panel > #nearBtn,
+body.pick-sheet .panel > #nearNotice,
+body.pick-sheet .panel > #areaChips,
+body.pick-sheet .panel > .foot { display: none !important; }
+body.pick-sheet #view { padding: 0 16px 16px; }
+body.pick-sheet .pick-sticky {
+  position: sticky; top: 0; z-index: 6;
+  margin: 0 -16px; padding: calc(6px + env(safe-area-inset-top)) 16px 8px;
+  background: var(--ground);
+  box-shadow: 0 10px 14px -14px rgb(0 0 0 / .35);
+}
+body.pick-sheet .pick-top .vhead { font-size: 19px; }
+body.pick-sheet .pick-sticky .vsub { display: none; }
+body.pick-sheet .pickbox { margin: 6px 0 2px; }
+body.pick-sheet .searchbox .pick-input-row input { min-height: 48px; font-size: 16px; }
+body.pick-sheet .pick-submit { min-height: 48px; }
+body.pick-sheet #pickSuggest .section-title { margin-top: 10px; }
+html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px; min-height: 52px; }
 .df-active { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700; }
 .df-active button { margin-left: auto; flex: none; min-height: 44px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; }
 
@@ -1232,6 +1282,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     allRoutes: function () { return routes.map(function (r) { return r.id; }); },
     homeAreaKey: HOME_AREA_KEY,
     homeAreas: HOME_AREAS.map(function (a) { return { id: a.id, name: a.name }; }),
+    isNarrowViewport: isNarrowViewport,
     offlinePlaceCount: OFFLINE_PLACES.length,
     offlinePlaces: function () { return OFFLINE_PLACES.map(function (p) { return { name: p.name, address: p.address, category: p.category, lat: p.lat, lng: p.lng }; }); },
     nearestStops: function (lat, lng, n) {
@@ -1879,10 +1930,26 @@ html.bigtext .is-kakao { font-size: 16px; }
     returnHome();
   }
 
+  // 좁은 화면(≤900px)에서 출발·도착 고르기가 열리면 화면 전체를 쓰는 검색 시트(body.pick-sheet)로 전환한다.
+  // 데스크톱(넓은 화면)에서는 body.pick-open만 붙고 레이아웃은 기존 그대로다.
+  var PICK_SHEET_MAX_WIDTH = 900;
+  function isNarrowViewport() {
+    try {
+      if (typeof window.matchMedia === 'function') return !!window.matchMedia('(max-width: ' + PICK_SHEET_MAX_WIDTH + 'px)').matches;
+    } catch (e) {}
+    return typeof window.innerWidth === 'number' && window.innerWidth <= PICK_SHEET_MAX_WIDTH;
+  }
+  function syncPickSheet() {
+    var picking = !!(state.view && state.view.type === 'pick');
+    document.body.classList.toggle('pick-open', picking);
+    document.body.classList.toggle('pick-sheet', picking && isNarrowViewport());
+  }
+
   function updateChrome() {
     var v = state.view.type;
     var picking = v === 'pick';
     if (!picking) cancelPlaceApi();
+    syncPickSheet();
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
     if (tripbar) tripbar.hidden = !tripVisible;
     if (globalSearchBox) globalSearchBox.hidden = picking;
@@ -1997,16 +2064,27 @@ html.bigtext .is-kakao { font-size: 16px; }
     return renderHome();
   }
 
+  var pickQuery = '';
+  var pickComposing = false;
+  var pickCompText = '';
+
   function renderPick(which) {
     var title = which === 'from' ? '출발지를 골라주세요' : '어디로 가시나요?';
     var sub = which === 'from'
       ? '정류장을 고르면 그곳에서 출발하는 노선을 찾아요. 뒤에 도착지도 이어서 골라주세요.'
       : '도착 정류장 또는 권역(동네)을 고르면 가는 노선을 찾아드려요.';
     var cur = trip[which];
-    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
-    html += '<h2 class="vhead">' + esc(title) + '</h2>';
+    var html = '<div class="pick-sticky">';
+    html += '<div class="pick-top"><button type="button" class="back pick-back" data-back aria-label="뒤로 가기">← <span class="pick-back-txt">뒤로</span></button>' +
+      '<h2 class="vhead pick-title">' + esc(title) + '</h2></div>';
     html += '<p class="vsub">' + esc(sub) + '</p>';
-    html += '<div class="searchbox pickbox"><input id="pickSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="정류장·동네·장소 검색 (예: 진안터미널, 부귀면, 중앙초, 배스킨라빈스)" aria-label="' + (which === 'from' ? '출발지' : '도착지') + ' 검색"></div>';
+    // 검색 입력창을 <form>으로 감싸 iOS 키보드의 파란 🔍(검색) 버튼/Enter로 submit되게 한다.
+    html += '<form id="pickForm" class="searchbox pickbox pick-form" role="search" autocomplete="off" novalidate>' +
+      '<div class="pick-input-row">' +
+      '<input id="pickSearch" type="search" name="q" enterkeyhint="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="정류장·동네·장소 검색 (예: 진안터미널, 부귀면, 중앙초, 배스킨라빈스)" aria-label="' + (which === 'from' ? '출발지' : '도착지') + ' 검색">' +
+      '<button type="submit" class="pick-submit" aria-label="검색">검색</button>' +
+      '</div></form></div>';
+    html += '<div id="pickSuggest">';
     if (cur) html += '<div class="df-active">선택됨: ' + esc(cur.name) + (cur.type === 'area' ? ' (권역)' : '') + '<button type="button" data-pick-clear>선택 해제</button></div>';
     html += '<div class="section-title">빠른 선택</div><div class="chips inview">';
     QUICK_PICKS.forEach(function (q, i) {
@@ -2016,16 +2094,95 @@ html.bigtext .is-kakao { font-size: 16px; }
     DATA.meta.areas.forEach(function (a) {
       html += '<button type="button" class="chip' + (cur && cur.type === 'area' && cur.id === a.id ? ' on' : '') + '" data-pick-area="' + esc(a.id) + '">' + esc(a.name) + '</button>';
     });
-    html += '</div><div class="section-title" id="pickResTitle">' + (which === 'from' ? '출발 정류장' : '도착 후보') + '</div><div class="card" id="pickResults"></div>';
+    html += '</div></div>';
+    html += '<div class="section-title" id="pickResTitle">' + (which === 'from' ? '출발 정류장' : '도착 후보') + '</div><div class="card" id="pickResults"></div>';
+    pickQuery = '';
+    pickComposing = false;
+    pickCompText = '';
     viewEl.innerHTML = html;
     renderPickResults('');
+    var form = document.getElementById('pickForm');
+    if (form) form.addEventListener('submit', function (e) {
+      // iOS 키보드의 파란 🔍(검색)·Enter — 기본 제출(페이지 이동)을 막고 즉시 검색한다.
+      e.preventDefault();
+      submitPickSearch();
+    });
     var inp = document.getElementById('pickSearch');
     if (inp) {
-      inp.addEventListener('input', function () { renderPickResults(inp.value); });
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') inp.blur(); });
+      inp.addEventListener('input', function () {
+        pickQuery = inp.value;
+        renderPickResults(pickQuery);
+      });
+      // 한글 조합(IME) 중 🔍를 눌러도 조합 중인 글자까지 빠짐없이 반영한다.
+      inp.addEventListener('compositionstart', function () { pickComposing = true; pickCompText = ''; });
+      inp.addEventListener('compositionupdate', function (e) { pickComposing = true; pickCompText = (e && e.data) || ''; });
+      inp.addEventListener('compositionend', function (e) {
+        pickComposing = false;
+        var comp = (e && e.data) || pickCompText || '';
+        pickCompText = '';
+        var el = document.getElementById('pickSearch');
+        if (!el) return;
+        var merged = mergePickCompText(el.value, comp);
+        if (merged !== el.value) el.value = merged;
+        pickQuery = el.value;
+        renderPickResults(pickQuery);
+        setTimeout(function () {
+          var el2 = document.getElementById('pickSearch');
+          if (el2 && state.view.type === 'pick' && !pickComposing) {
+            pickQuery = el2.value;
+            renderPickResults(pickQuery);
+          }
+        }, 0);
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { inp.blur(); return; }
+        if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+          e.preventDefault();
+          submitPickSearch();
+        }
+      });
     }
     var panel = document.getElementById('panel');
     if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  // 한글 조합(IME) 중인 글자(pickCompText)를 현재 입력값에 겹치지 않게 합친다.
+  // (예: 입력값 '카' + 조합 '카페' → '카페', 입력값 '카' + 조합 '페' → '카페')
+  function mergePickCompText(q, comp) {
+    q = String(q || '');
+    comp = String(comp || '');
+    if (!comp || q.indexOf(comp) >= 0) return q;
+    var max = Math.min(q.length, comp.length);
+    for (var i = max; i > 0; i--) {
+      if (q.slice(q.length - i) === comp.slice(0, i)) return q + comp.slice(i);
+    }
+    return q + comp;
+  }
+
+  function submitPickSearch() {
+    var inp = document.getElementById('pickSearch');
+    if (!inp || state.view.type !== 'pick') return;
+    var wasComposing = pickComposing;
+    var comp = pickCompText;
+    if (wasComposing) {
+      // 조합 중에 🔍/Enter를 누른 경우: blur로 조합을 먼저 확정한 뒤 현재 입력값을 읽는다.
+      try { inp.blur(); } catch (e) {}
+      pickComposing = false;
+      pickCompText = '';
+    }
+    var q = String(inp.value || '');
+    if (wasComposing && comp) {
+      var merged = mergePickCompText(q, comp);
+      if (merged !== q) {
+        q = merged;
+        try { inp.value = q; } catch (e) {}
+      }
+    }
+    pickQuery = q;
+    // 대기 중인 디바운스 타이머를 취소하고 정류장 + 장소(오프라인·/api/places)를 즉시 검색한다.
+    renderPickResults(q, { immediate: true });
+    // 모바일 키보드를 내려 검색 결과 전체를 한눈에 볼 수 있게 한다.
+    try { inp.blur(); } catch (e) {}
   }
 
   /* ── 장소·가게 검색 결과 (오프라인 사전 + /api/places, 280ms 디바운스) ── */
@@ -2035,6 +2192,30 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (pickApi.timer) { clearTimeout(pickApi.timer); pickApi.timer = null; }
     pickApi.token++;
   }
+  function fetchPlaceApi(rawQ, nq, token) {
+    if (pickApi.cache[nq]) return;
+    if (typeof fetch !== 'function') { pickApi.cache[nq] = []; return; }
+    pickApi.pending = nq;
+    fetch('/api/places?q=' + encodeURIComponent(String(rawQ || '').trim()), { headers: { 'Accept': 'application/json' } })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (json) {
+        var list = (json && json.ok && Array.isArray(json.places)) ? json.places : [];
+        pickApi.cache[nq] = list.map(function (p) {
+          return {
+            name: String((p && p.name) || ''), address: String((p && p.address) || ''),
+            category: String((p && p.category) || ''), lat: Number(p && p.lat), lng: Number(p && p.lng)
+          };
+        }).filter(function (p) { return p.name && isFinite(p.lat) && isFinite(p.lng) && p.lat && p.lng; });
+      })
+      .catch(function () { pickApi.cache[nq] = []; })
+      .then(function () {
+        if (pickApi.pending === nq) pickApi.pending = '';
+        if (token !== pickApi.token) return;
+        if (state.view.type !== 'pick') return;
+        var inp = document.getElementById('pickSearch');
+        if (inp && (norm(inp.value) === nq || norm(pickQuery) === nq)) renderPickResults(pickQuery || inp.value);
+      });
+  }
   function schedulePlaceApi(rawQ, nq) {
     if (pickApi.cache[nq] || pickApi.pending === nq) return;
     if (pickApi.timer) clearTimeout(pickApi.timer);
@@ -2043,28 +2224,16 @@ html.bigtext .is-kakao { font-size: 16px; }
       pickApi.timer = null;
       if (token !== pickApi.token) return;
       if (state.view.type !== 'pick') return;
-      if (typeof fetch !== 'function') { pickApi.cache[nq] = []; return; }
-      pickApi.pending = nq;
-      fetch('/api/places?q=' + encodeURIComponent(String(rawQ || '').trim()), { headers: { 'Accept': 'application/json' } })
-        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-        .then(function (json) {
-          var list = (json && json.ok && Array.isArray(json.places)) ? json.places : [];
-          pickApi.cache[nq] = list.map(function (p) {
-            return {
-              name: String((p && p.name) || ''), address: String((p && p.address) || ''),
-              category: String((p && p.category) || ''), lat: Number(p && p.lat), lng: Number(p && p.lng)
-            };
-          }).filter(function (p) { return p.name && isFinite(p.lat) && isFinite(p.lng) && p.lat && p.lng; });
-        })
-        .catch(function () { pickApi.cache[nq] = []; })
-        .then(function () {
-          if (pickApi.pending === nq) pickApi.pending = '';
-          if (token !== pickApi.token) return;
-          if (state.view.type !== 'pick') return;
-          var inp = document.getElementById('pickSearch');
-          if (inp && norm(inp.value) === nq) renderPickResults(inp.value);
-        });
+      fetchPlaceApi(rawQ, nq, token);
     }, PLACE_API_DEBOUNCE_MS);
+  }
+  // 검색 버튼(🔍/Enter) 제출용: 대기 중인 디바운스 타이머를 취소하고 기다리지 않고 바로 호출한다.
+  function runPlaceApiNow(rawQ, nq) {
+    if (pickApi.timer) { clearTimeout(pickApi.timer); pickApi.timer = null; }
+    pickApi.token++;
+    if (!nq || nq.length < 2) return;
+    if (pickApi.cache[nq]) return;
+    fetchPlaceApi(rawQ, nq, pickApi.token);
   }
   function placeItemHtml(pl, source) {
     var near = (pl.lat && pl.lng) ? nearestStops(pl.lat, pl.lng, 3) : [];
@@ -2096,10 +2265,21 @@ html.bigtext .is-kakao { font-size: 16px; }
     return html;
   }
 
-  function renderPickResults(q) {
+  function renderPickResults(q, opts) {
+    opts = opts || {};
     var wrap = document.getElementById('pickResults');
     if (!wrap) return;
     var nq = norm(q);
+    pickQuery = String(q == null ? '' : q);
+    // 검색어가 1글자 이상 입력되면 빠른 선택·권역으로 고르기(와 선택됨 안내)를 숨겨
+    // 정류장·장소 검색 결과가 입력창 바로 아래 첫 줄에 바로 보이게 한다.
+    var suggest = document.getElementById('pickSuggest');
+    if (suggest) suggest.hidden = !!nq;
+    var resTitle = document.getElementById('pickResTitle');
+    if (resTitle) {
+      var which = state.view && state.view.which;
+      resTitle.textContent = nq ? '검색 결과' : (which === 'from' ? '출발 정류장' : '도착 후보');
+    }
     var html = '';
     if (nq) {
       var ares = DATA.meta.areas.filter(function (a) { return norm(a.name).indexOf(nq) >= 0; }).slice(0, 6);
@@ -2140,7 +2320,8 @@ html.bigtext .is-kakao { font-size: 16px; }
           if (!dup) places.push({ pl: p, source: 'kakao' });
         });
       }
-      schedulePlaceApi(q, nq);
+      if (opts.immediate) runPlaceApiNow(q, nq);
+      else schedulePlaceApi(q, nq);
     } else {
       cancelPlaceApi();
     }
@@ -2150,6 +2331,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     }
     if (!html) html = '<div class="res-empty">검색 결과가 없어요. 정류장·동네 이름이나 학교·가게 이름(예: 중앙초, 배스킨라빈스)으로 검색해 보세요.</div>';
     wrap.innerHTML = html;
+    wrap.hidden = false;
   }
 
   function tripSort(a, b) {
@@ -3106,6 +3288,13 @@ html.bigtext .is-kakao { font-size: 16px; }
   renderChips();
   render();
   window.addEventListener('hashchange', function () {});
+  window.addEventListener('resize', syncPickSheet);
+  if (typeof window.matchMedia === 'function') {
+    try {
+      var pickSheetMq = window.matchMedia('(max-width: ' + PICK_SHEET_MAX_WIDTH + 'px)');
+      if (pickSheetMq && pickSheetMq.addEventListener) pickSheetMq.addEventListener('change', syncPickSheet);
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
