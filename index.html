@@ -383,11 +383,6 @@ a { color: inherit; }
 .leaflet-popup-content b { font-size: 14px; }
 .leaflet-popup-content button { color: #2F6FED; font-weight: 700; padding: 4px 0; }
 
-/* 노선 화면 인라인 지도 */
-.route-map { width: 100%; height: 300px; border-radius: var(--radius); overflow: hidden; margin: 0 0 10px; background: #E7E3D6; position: relative; z-index: 0; }
-.route-map .leaflet-control-attribution { font-size: 10px; }
-@media (max-width: 860px) { .route-map { height: 250px; } }
-
 /* 진행 방향 화살표 */
 .dir-arrow { background: none; border: 0; }
 .dir-arrow svg { display: block; overflow: visible; }
@@ -422,7 +417,6 @@ a { color: inherit; }
 .cmp-legend .rest { margin-left: auto; color: var(--quiet); white-space: nowrap; }
 @media (prefers-color-scheme: dark) {
   .leaflet-tile-pane { filter: brightness(.82) contrast(1.06) saturate(.9); }
-  .route-map .leaflet-tile-pane { filter: brightness(.82) contrast(1.06) saturate(.9); }
 }
 
 /* ── 예상 통과 시각 · 첫차/막차 배너 ───────── */
@@ -471,9 +465,7 @@ a { color: inherit; }
 }
 .fav-del:active { opacity: .6; }
 
-/* ── 지도 크게 보기 ───────────────────────── */
-.route-map-wrap { position: relative; margin: 0 0 10px; }
-.route-map-wrap .route-map { margin: 0; }
+/* ── 지도 크게 보기 (상단 고정 지도 하나만 사용) ── */
 .map-expand-btn {
   position: absolute; top: 10px; right: 10px; z-index: 1100;
   min-height: 44px; padding: 0 12px; border-radius: 999px;
@@ -482,9 +474,13 @@ a { color: inherit; }
   border: 1px solid var(--fill-2); box-shadow: 0 2px 10px rgb(0 0 0 / .25);
 }
 .map-expand-btn.on { background: var(--key); color: var(--on-key); border-color: transparent; }
-.route-map.expanded { height: min(64dvh, 560px); }
 .mapwrap.expanded { position: fixed; inset: 0; z-index: 1500; height: auto; min-height: 0; }
-@media (max-width: 860px) { .route-map.expanded { height: 58dvh; } }
+@media (max-width: 860px) {
+  /* 상단 지도는 화면 맨 위에 붙어 브라우저 상단 바에 가려질 수 있으므로
+     크게 보기 버튼은 지도 아래쪽 왼쪽 모서리(출처 표기는 오른쪽 아래)에 둔다. */
+  .map-expand-btn { top: auto; right: auto; bottom: 10px; left: 10px; }
+  .mapwrap.expanded .map-expand-btn { bottom: calc(10px + env(safe-area-inset-bottom)); left: calc(10px + env(safe-area-inset-left)); }
+}
 .leaflet-popup-content .popup-go { min-height: 36px; }
 
 /* ── 어르신용 큰 글씨 모드 ──────────────────── */
@@ -1141,7 +1137,6 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   /* ── 지도 ─────────────────────────────── */
   var hasLeaflet = typeof L !== 'undefined';
   var map = null, tiles = null, baseLayer, routeLayer, hiLayer, meMarker = null;
-  var routeMap = null, rmBase = null, rmRoute = null, rmHi = null;
   var CMP_COLORS = ['#2F6FED', '#E05252', '#1F9D5C', '#D08700', '#8B5CF6', '#0EA5B7', '#D946A8', '#65A30D', '#6D28D9', '#B91C1C', '#15803D', '#0369A1'];
   if (hasLeaflet) {
     map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 14);
@@ -1263,27 +1258,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     }
   }
 
-  function destroyRouteMap() {
-    if (routeMap) {
-      try { routeMap.remove(); } catch (e) {}
-      routeMap = null; rmBase = rmRoute = rmHi = null;
-    }
-  }
-
-  function initRouteMap() {
-    destroyRouteMap();
-    var el = document.getElementById('routeMap');
-    if (!hasLeaflet || !el) return;
-    routeMap = L.map(el, { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
-    }).addTo(routeMap);
-    rmBase = L.layerGroup().addTo(routeMap);
-    rmRoute = L.layerGroup().addTo(routeMap);
-    rmHi = L.layerGroup().addTo(routeMap);
-  }
-
-  /* 노선 하나를 지정한 지도(m)와 레이어에 그림 (본지도·노선화면 인라인지도 공용) */
+  /* 노선 하나를 상단 고정 지도(m)의 레이어에 그림 */
   function paintRoute(m, base, rLayer, hi, r, curStopId, fromRef, toRef, opts) {
     if (!hasLeaflet || !m) return;
     base.clearLayers(); rLayer.clearLayers(); hi.clearLayers();
@@ -1355,28 +1330,15 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   function drawRoute(r, curStopId, fromRef, toRef) {
     if (!hasLeaflet) return;
     paintRoute(map, baseLayer, routeLayer, hiLayer, r, curStopId, fromRef, toRef);
-    if (routeMap) paintRoute(routeMap, rmBase, rmRoute, rmHi, r, curStopId, fromRef, toRef, { padding: [24, 24] });
   }
 
   function toggleMapExpand(btn) {
     if (!btn) return;
-    var kind = btn.getAttribute('data-map-expand');
-    var on;
-    if (kind === 'main') {
-      var wrap = document.getElementById('mapwrap');
-      if (!wrap) return;
-      on = !wrap.classList.contains('expanded');
-      wrap.classList.toggle('expanded', on);
-      if (map && map.invalidateSize) map.invalidateSize();
-    } else {
-      var el = document.getElementById('routeMap');
-      if (!el) return;
-      on = !el.classList.contains('expanded');
-      el.classList.toggle('expanded', on);
-      var rwrap = document.getElementById('routeMapWrap');
-      if (rwrap) rwrap.classList.toggle('expanded', on);
-      if (routeMap && routeMap.invalidateSize) routeMap.invalidateSize();
-    }
+    var wrap = document.getElementById('mapwrap');
+    if (!wrap) return;
+    var on = !wrap.classList.contains('expanded');
+    wrap.classList.toggle('expanded', on);
+    if (map && map.invalidateSize) map.invalidateSize();
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.textContent = on ? '원래대로' : '크게 보기';
@@ -1463,8 +1425,8 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     if (!r) return;
     state.curRoute = id;
     var fromRef = fromRefOverride || (curStopId && stopById.get(curStopId) ? stopRef(stopById.get(curStopId)) : null);
+    // renderRoute() 가 상단 고정 지도에 노선을 그린다.
     pushView({ type: 'route', id: id, curStopId: curStopId || null, fromRef: toRef ? fromRef : null, toRef: toRef || null });
-    drawRoute(r, curStopId || null, toRef ? fromRef : null, toRef || null);
   }
   function selectArea(areaId) {
     state.area = areaId;
@@ -1526,7 +1488,6 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   function render() {
     var v = state.view;
     updateChrome();
-    destroyRouteMap();
     if (v.type === 'pick') return renderPick(v.which);
     if (v.type === 'stop') return renderStop(v.id);
     if (v.type === 'route') return renderRoute(v.id, v.curStopId, v.fromRef, v.toRef);
@@ -2064,9 +2025,6 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     if (mt) {
       html += '<div class="tripnote">출발 <b>' + esc(fromRef.name) + '</b> → 도착 <b>' + esc(toRef.name) + '</b> · ' + mt.hops + '정거장 이동</div>';
     }
-    html += '<div class="route-map-wrap" id="routeMapWrap">' +
-      '<div class="route-map" id="routeMap" role="application" aria-label="' + esc(r.no + ' ' + r.start + '→' + r.end + ' 노선 지도') + '"></div>' +
-      '<button type="button" class="map-expand-btn" data-map-expand="routeMap" aria-pressed="false">크게 보기</button></div>';
     if (curStopId) {
       var cs = stopById.get(curStopId);
       if (cs) html += '<div class="maplinks"><button type="button" data-stop="' + esc(cs.id) + '">현재 정류장: ' + esc(cs.name) + ' 시간표</button></div>';
@@ -2098,9 +2056,10 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     html += '</div>';
     html += '<p class="hint">각 정류장의 ‘약 HH:MM 통과 예상’은 기점 출발 시각(0분)과 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 시각이에요. 실제 운행은 교통 상황에 따라 달라질 수 있어요.</p>';
     viewEl.innerHTML = html;
-    if (hasLeaflet) { initRouteMap(); drawRoute(r, curStopId, fromRef, toRef); }
-    var topEl = viewEl.querySelector('.vhead') || viewEl.firstElementChild;
-    if (topEl && topEl.scrollIntoView) topEl.scrollIntoView({ block: 'start' });
+    if (hasLeaflet) drawRoute(r, curStopId, fromRef, toRef);
+    // 상단 고정 지도가 브라우저 상단 바에 가려지지 않도록 본문 패널만 맨 위로 스크롤한다.
+    var panel = document.getElementById('panel');
+    if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
 
   /* ── 뷰 내부 클릭 처리 ─────────────────── */
@@ -2108,8 +2067,6 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     var closest = e.target.closest ? function (sel) { return e.target.closest(sel); } : function () { return null; };
     var gotob = closest('[data-goto-stop]');
     if (gotob) { selectStop(gotob.getAttribute('data-goto-stop')); return; }
-    var mexp = closest('[data-map-expand]');
-    if (mexp) { toggleMapExpand(mexp); return; }
     var delb = closest('[data-fav-del]');
     if (delb) { removeFavoriteByKey(delb.getAttribute('data-fav-del')); render(); return; }
     var openb = closest('[data-fav-open]');
@@ -2299,7 +2256,6 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   if (bigTextBtn) bigTextBtn.addEventListener('click', function () {
     applyBigText(!bigTextOn, true);
     if (map && map.invalidateSize) map.invalidateSize();
-    if (routeMap && routeMap.invalidateSize) routeMap.invalidateSize();
   });
 
   /* ── 앱처럼 쓰기 (PWA 설치 버튼 · 안내 시트) ── */
