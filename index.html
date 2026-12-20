@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F5F0">
 <meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
-<meta name="description" content="진안군 농어촌버스 136개 노선·649개 정류장을 지도와 시간표로 찾아보는 진안 버스 노선도">
-<title>진안 버스 노선도</title>
+<meta name="description" content="진안군 농어촌버스 136개 노선·649개 정류장을 지도와 시간표로 바로 확인하는 진안 버스">
+<title>진안 버스</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
@@ -110,10 +110,24 @@ a { color: inherit; }
 }
 
 /* ── 상단 ─────────────────────────────── */
-.top { padding: 18px 18px 8px; display: flex; align-items: center; gap: 10px; }
-.brand-bus { display: block; flex: none; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
-.top h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
-.top .meta { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); }
+.top {
+  padding: 18px 18px 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 3px;
+}
+.brand-bus { display: block; grid-column: 1; grid-row: 1; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.top h1 { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.top .bigtext-toggle { grid-column: 3; grid-row: 1; margin-left: 0; }
+.top .tagline {
+  grid-column: 2 / -1; grid-row: 2; margin: 2px 0 0;
+  font-size: 13px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em;
+  color: var(--key); text-wrap: balance;
+}
+.top .meta { grid-column: 2 / -1; grid-row: 3; margin: 0; font-size: 12.5px; color: var(--quiet); }
+@media (max-width: 340px) { .top .tagline { grid-column: 1 / -1; } }
 
 /* ── 검색 ─────────────────────────────── */
 .searchbox { margin: 6px 18px 10px; position: relative; }
@@ -457,7 +471,6 @@ a { color: inherit; }
 .fav-toggle.on { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
 .bigtext-toggle { margin-left: auto; flex: none; }
 .bigtext-toggle.on { background: var(--key); color: var(--on-key); border-color: transparent; }
-.top > div { min-width: 0; }
 .fav-row-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
 .fav-row-head .fav-note { margin-left: auto; font-size: 12px; color: var(--quiet); text-align: right; }
 .fav-item { display: flex; align-items: stretch; }
@@ -559,6 +572,7 @@ a { color: inherit; }
 /* ── 어르신용 큰 글씨 모드 ──────────────────── */
 html.bigtext body { font-size: 18.5px; line-height: 1.6; }
 html.bigtext .top h1 { font-size: 25px; }
+html.bigtext .top .tagline { grid-column: 1 / -1; font-size: 15px; }
 html.bigtext .top .meta { font-size: 14px; }
 html.bigtext .searchbox input { font-size: 18px; min-height: 52px; }
 html.bigtext .results .res-group { font-size: 14px; }
@@ -675,11 +689,10 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   <aside class="panel" id="panel">
     <header class="top">
       <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
-      <div>
-        <h1>진안 버스 노선도</h1>
-        <p class="meta" id="metaLine">오늘의 버스 안내</p>
-      </div>
+      <h1>진안 버스</h1>
       <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
+      <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 바로 확인하세요</p>
+      <p class="meta" id="metaLine">오늘의 버스 안내</p>
     </header>
 
     <div class="install-bar" id="installBar">
