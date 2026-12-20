@@ -302,6 +302,7 @@ body.pick-sheet .panel > #globalSearchBox,
 body.pick-sheet .panel > .tripbar,
 body.pick-sheet .panel > #nearBtn,
 body.pick-sheet .panel > #nearNotice,
+body.pick-sheet .panel > #homeMapToggle,
 body.pick-sheet .panel > #areaChips,
 body.pick-sheet .panel > .foot { display: none !important; }
 body.pick-sheet #view { padding: 0 16px 16px; }
@@ -608,6 +609,26 @@ html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px;
 }
 .map-expand-btn.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 .mapwrap.expanded { position: fixed; inset: 0; z-index: 1500; height: auto; min-height: 0; }
+/* ── 홈 기본 지도 접힘 + 🗺️ 지도 보기 토글 ──
+   첫 화면(홈·우리 동네)에서는 핵심 검색이 바로 보이도록 지도를 기본으로 접어 둔다.
+   사용자가 ‘🗺️ 지도 보기’를 누르면 펼치고 ‘🗺️ 지도 닫기’로 다시 접는다. */
+body.map-collapsed .mapwrap { display: none; }
+@media (min-width: 861px) {
+  /* 데스크톱에서 지도를 접으면 남는 가로 공간에 패널이 자연스럽게 펼쳐지도록 */
+  body.map-collapsed .panel { width: 100%; max-width: 760px; margin: 0 auto; }
+}
+.map-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 0 18px 10px; min-height: 46px; padding: 0 16px;
+  border-radius: var(--radius-s);
+  background: var(--card); color: var(--key);
+  border: 1.5px solid var(--key);
+  font-size: 14.5px; font-weight: 800;
+  transition: transform 120ms ease-out;
+}
+.map-toggle:active { transform: scale(.97); }
+.map-toggle.on { background: var(--key); color: var(--on-key); }
+html.bigtext .map-toggle { font-size: 16px; min-height: 50px; }
 @media (max-width: 860px) {
   /* 상단 지도는 화면 맨 위에 붙어 브라우저 상단 바에 가려질 수 있으므로
      크게 보기 버튼은 지도 아래쪽 왼쪽 모서리(출처 표기는 오른쪽 아래)에 둔다. */
@@ -831,7 +852,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
 html.bigtext .is-kakao { font-size: 16px; }
 </style>
 </head>
-<body>
+<body class="map-collapsed">
 <div class="app">
   <aside class="panel" id="panel">
     <header class="top">
@@ -881,6 +902,7 @@ html.bigtext .is-kakao { font-size: 16px; }
 
     <button id="nearBtn" class="primary" type="button">📍 내 주변 정류장 찾기</button>
     <div id="nearNotice" class="notice" hidden></div>
+    <button id="homeMapToggle" class="map-toggle" type="button" aria-expanded="false" aria-controls="mapwrap">🗺️ 지도 보기</button>
 
     <div class="chips" id="areaChips" role="tablist" aria-label="권역 선택"></div>
 
@@ -1918,12 +1940,49 @@ html.bigtext .is-kakao { font-size: 16px; }
   var mainMapExpandBtn = document.getElementById('mainMapExpandBtn');
   if (mainMapExpandBtn) mainMapExpandBtn.addEventListener('click', function () { toggleMapExpand(this); });
 
+  /* ── 홈 지도 접기/펼치기 (첫 화면은 지도 접힘 기본) ──
+     홈·우리 동네 화면에서는 핵심 검색(출발·도착 검색, 내 주변 정류장, 자주 찾는 정류장, 권역 칩)이
+     첫 화면에 바로 보이도록 지도를 기본으로 접어 둔다. 사용자가 ‘🗺️ 지도 보기’를 누르면 펼치고
+     ‘🗺️ 지도 닫기’로 다시 접는다. 노선·정류장·검색 결과 등 지도 핀/경로가 필요한 화면에서는
+     지도를 그대로 보여주고, 홈으로 돌아오면 사용자가 지도 보기를 켠 게 아닌 이상 기본 접힘을 유지한다. */
+  var mapCollapsedApplied = null;
+  function isHomeLikeView() {
+    var v = state.view;
+    if (!v) return true;
+    if (v.type === 'area') return true;
+    if (v.type === 'home') return !(trip.from && trip.to);
+    return false;
+  }
+  function applyHomeMapState() {
+    var homeLike = isHomeLikeView();
+    var collapsed = homeLike && !state.homeMapOpen;
+    document.body.classList.toggle('map-collapsed', collapsed);
+    var btn = document.getElementById('homeMapToggle');
+    if (btn) {
+      btn.hidden = !homeLike;
+      btn.classList.toggle('on', homeLike && !!state.homeMapOpen);
+      btn.setAttribute('aria-expanded', (homeLike && state.homeMapOpen) ? 'true' : 'false');
+      btn.setAttribute('aria-controls', 'mapwrap');
+      btn.textContent = (homeLike && state.homeMapOpen) ? '🗺️ 지도 닫기' : '🗺️ 지도 보기';
+    }
+    // 접힘 → 펼침(또는 다른 화면으로 이동해 지도가 다시 보일 때) 지도 크기를 다시 계산한다.
+    if (mapCollapsedApplied === true && !collapsed && map && map.invalidateSize) map.invalidateSize();
+    mapCollapsedApplied = collapsed;
+  }
+  function toggleHomeMap() {
+    if (!isHomeLikeView()) return;
+    state.homeMapOpen = !state.homeMapOpen;
+    applyHomeMapState();
+  }
+  var homeMapToggleBtn = document.getElementById('homeMapToggle');
+  if (homeMapToggleBtn) homeMapToggleBtn.addEventListener('click', function () { toggleHomeMap(); });
+
   /* ── 상태 / 뷰 ────────────────────────── */
   // 저장된 ‘우리 동네’가 있으면 그 동네 권역 화면·지도로 바로 시작한다. 없으면 기존 기본(전체·진안읍 중심).
   var initialState = savedHomeArea
     ? { area: savedHomeArea, view: { type: 'area', id: savedHomeArea } }
     : { area: 'all', view: { type: 'home' } };
-  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false };
+  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false };
   var trip = { from: null, to: null };
   var viewEl = document.getElementById('view');
   var searchEl = document.getElementById('search');
@@ -2017,6 +2076,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     var picking = v === 'pick';
     if (!picking) cancelPlaceApi();
     syncPickSheet();
+    applyHomeMapState();
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
     if (tripbar) tripbar.hidden = !tripVisible;
     if (globalSearchBox) globalSearchBox.hidden = picking;
