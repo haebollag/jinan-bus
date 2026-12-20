@@ -147,7 +147,7 @@ a { color: inherit; }
 .primary:active { transform: scale(.97); }
 .primary[disabled] { opacity: .55; }
 .chips {
-  display: flex; gap: 8px; overflow-x: auto; padding: 4px 18px 10px;
+  display: flex; flex: none; gap: 8px; overflow-x: auto; padding: 4px 18px 10px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .chips::-webkit-scrollbar { display: none; }
@@ -652,8 +652,8 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
       출발 시각은 기점 기준 시간표이며 실제 운행은 교통 상황에 따라 달라질 수 있어요.<br>
       정류장 통과 시각은 각 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38, 평균 시속 33km/h, 정류장당 정차 25초를 적용해 기점 출발 시각부터 계산한 <b>예상치</b>예요. 실시간 도착정보(BIS)와 다를 수 있어요.
       <div class="foot-credit">
-        제작: <a href="https://www.haebollag.com" target="_blank" rel="noopener">지역청년문화 사회적협동조합 해볼락</a><br>
-        문의: <a href="mailto:haebollag@gmail.com">haebollag@gmail.com</a>
+        제작: <a href="https://haebollag.com" target="_blank" rel="noopener">지역청년문화 사회적협동조합 해볼락</a><br>
+        홈페이지 <a href="https://haebollag.com" target="_blank" rel="noopener">haebollag.com</a> · 문의 <a href="mailto:haebollag@gmail.com">haebollag@gmail.com</a>
       </div>
     </footer>
   </aside>
@@ -1144,7 +1144,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   var routeMap = null, rmBase = null, rmRoute = null, rmHi = null;
   var CMP_COLORS = ['#2F6FED', '#E05252', '#1F9D5C', '#D08700', '#8B5CF6', '#0EA5B7', '#D946A8', '#65A30D', '#6D28D9', '#B91C1C', '#15803D', '#0369A1'];
   if (hasLeaflet) {
-    map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 11);
+    map = L.map('map', { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 14);
     tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
     }).addTo(map);
@@ -1274,7 +1274,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
     destroyRouteMap();
     var el = document.getElementById('routeMap');
     if (!hasLeaflet || !el) return;
-    routeMap = L.map(el, { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 11);
+    routeMap = L.map(el, { preferCanvas: true, zoomControl: true, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([35.79, 127.43], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
     }).addTo(routeMap);
@@ -1755,7 +1755,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
   function renderHome() {
     if (trip.from && trip.to) return renderTrip();
     clearRoute(); clearHi();
-    if (hasLeaflet) { clearBase(); addStopDots(stops, { noPopup: true }); map.setView([35.79, 127.43], 11); }
+    if (hasLeaflet) { clearBase(); addStopDots(stops, { noPopup: true }); map.setView([35.79, 127.43], 14); }
     var top = stops.slice().sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); }).slice(0, 20);
     var html = '';
     html += renderFavListHtml();
@@ -2276,7 +2276,7 @@ html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
       var meIcon = L.divIcon({ className: 'me-dot', iconSize: [18, 18], iconAnchor: [9, 9] });
       meMarker = L.marker([lat, lng], { icon: meIcon, interactive: false }).addTo(map);
       var pts = list.map(function (x) { return [x.s.lat, x.s.lng]; }).concat([[lat, lng]]);
-      map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 15 });
     }
     viewEl.scrollIntoView && document.getElementById('panel').scrollTo({ top: 0 });
   }
