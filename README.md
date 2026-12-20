@@ -15,14 +15,19 @@ azure-web/
 ├─ icons/                      앱 아이콘 — 3D 클레이 버스·마이산 (icon-192.png, icon-512.png, icon-maskable-512.png, icon-180.png · 레거시 icon.svg는 미연결)
 ├─ staticwebapp.config.json    SWA 설정 (Node 18 API 런타임, 보안 헤더)
 ├─ api/
-│  └─ arrivals/
-│     ├─ index.js              GET /api/arrivals?nodeId=… → TAGO 버스도착정보 프록시
+│  ├─ arrivals/
+│  │  ├─ index.js              GET /api/arrivals?nodeId=… → TAGO 버스도착정보 프록시
+│  │  └─ function.json         HTTP 트리거 바인딩
+│  └─ places/
+│     ├─ index.js              GET /api/places?q=… → 카카오 로컬 키워드 검색 프록시(진안군 반경 20km, 최대 5건 · 키 미설정/실패 시 fallback)
 │     └─ function.json         HTTP 트리거 바인딩
 └─ README.md
 ```
 
 ## 주요 기능
 
+- **🏡 우리 동네 — 직접 선택 + 자동 기억 (2026-12-20)** — 앱 상단의 **`🏡 우리 동네` 선택 바**에서 진안군 11개 읍·면(진안읍·부귀면·마령면·백운면·성수면·정천면·주천면·용담면·상전면·안천면·동향면)을 고르거나 **`전체 (초기화)`**로 해제합니다. 고르면 `localStorage`의 `jinan_bus_home_area`에 저장되고, 다음에 앱을 열 때 그 동네 권역 화면(우리 동네 정류장·지나는 노선)·지도 중심·주변 정류장으로 바로 열립니다. 기존 권역 칩에서 읍·면을 눌러도 같은 동네로 저장·연동되며(저장된 칩에 🏡 표시), 권역 화면의 `🏡 이 동네를 우리 동네로 저장` / `우리 동네 해제` 버튼으로 직접 고정·해제할 수도 있습니다. 저장값이 없으면 기존처럼 전체·진안읍 중심 기본 화면으로 엽니다. 마이산·전주·관촌·장수 권역 칩은 둘러보기용으로 저장값을 바꾸지 않습니다.
+- **📍 장소·가게 이름으로 가까운 정류장 찾기 (2026-12-20)** — 출발지/도착지 검색창에 정류장 이름이 아닌 **일반 장소·시설·가게 이름**(`중앙초`, `배스킨라빈스`, `진안군청`, `마이산북부` 등)을 입력하면 **오프라인 진안 주요 시설 사전(48곳: 학교·관공서·의료기관·관광지·면사무소·시장 등)**과 `/api/places`(카카오 로컬 키워드 검색, 280ms 디바운스·2글자 이상일 때만 호출) 결과를 보여주고, 그 장소 좌표에서 Haversine 거리순으로 **가장 가까운 정류장 묶음 1~3개**를 `진안중앙초등학교 근처 정류장: 진안보건소 (약 152m · 도보 2분)`처럼 표시합니다. 근처 정류장 버튼을 탭하면 바로 출발지/도착지로 선택되고, 장소 이름을 탭하면 가장 가까운 정류장이 선택됩니다. `KAKAO_REST_API_KEY`가 없거나 카카오 호출이 실패해도 `/api/places`는 200 `{ ok:true, source:'fallback', places:[] }`로 응답하고 검색창은 오프라인 사전으로 정상 동작합니다. 기존 정류장 검색은 디바운스 없이 즉시 그대로 동작합니다.
 - **진안군 공식 시간표 통합 (2026-12-20)** — 진안군청 공식 군내버스 HWP(정류장별 시간표 26개 표)와 시외버스 엑셀 2종(2026.8.1. 기준)을 반영했습니다. ① TAGO 136개 노선에 공식 다회차 출발 시각(`departures`)을 매칭해 보강(예: 진안44 11:30·13:40·17:05·19:00, 진안50 10:30에 주천면사무소 연장) ② TAGO에 없던 진안 출발 회차 37개는 **진안완행**(농어촌(완행)) 공식 노선으로 추가 ③ 시외버스는 **시외(직통)** 노선 12개 계통(전주 31회, 장수·금산·무주·구천동·대구·서울·안천 등 32회)으로 추가했습니다. 원본 `jinan_bus_data.json`·TAGO nodeId는 그대로 보존합니다.
 - **농어촌(완행) · 시외(직통) 배지와 용어 정리** — 모든 노선 카드에 `농어촌(완행)`(무진장여객) / `시외(직통)`(전북고속 등) 배지를 붙이고, 기존 `직통 노선 N개`는 **`한 번에 가는 노선 N개`**로 바꿨습니다. 정류장 상세의 `남은 버스` 탭은 지금 이후 탈 수 있는 회차를 시간순으로, `전체 시간표` 탭은 그 구간의 모든 회차(공식 시간표·시외 포함)를 빠짐없이 보여줍니다. 하단 출처에 `국토부 TAGO + 진안군 공식 시간표(군내버스 · 시외버스 26.8.1. 기준)`를 표기합니다.
 
@@ -70,6 +75,7 @@ azure-web/
    - 이름: `TAGO_API_KEY`
    - 값: 공공데이터포털 서비스키 (Encoding/Decoding 어느 형태든 동작)
    → 저장하면 Functions가 재시작되며 `/api/arrivals`가 활성화됩니다.
+   - (선택) 이름: `KAKAO_REST_API_KEY` — 카카오 디벨로퍼스 REST API 키. 설정하면 `/api/places`가 카카오 로컬 키워드 검색 결과를 함께 돌려주고, 설정 전에도 오프라인 주요 시설 사전으로 장소 검색이 동작합니다.
 
 ### 3) Azure CLI / SWA CLI 방식 (로컬에서 바로 배포)
 ```bash
@@ -101,6 +107,18 @@ TAGO_API_KEY=<서비스키> npx @azure/static-web-apps-cli start \
 
 ## API 명세
 
+`GET /api/places?q=중앙초` — 장소·가게 이름으로 진안군 반경 20km(중심 `x=127.4248`, `y=35.7917`) 카카오 로컬 키워드 검색을 프록시합니다. 환경변수 `KAKAO_REST_API_KEY`가 있으면 카카오 API(`https://dapi.kakao.com/v2/local/search/keyword.json`)를 `size=5`로 호출하고, 없거나 호출이 실패하면 500 대신 아래 fallback을 200으로 돌려줍니다. 검색어가 2글자 미만이어도 fallback입니다.
+
+```json
+{ "ok": true, "source": "kakao", "places": [
+  { "name": "배스킨라빈스 전북진안점", "address": "전북특별자치도 진안군 진안읍 진무로 1104", "lat": 35.7919, "lng": 127.4293, "category": "배스킨라빈스" }
+] }
+```
+```json
+{ "ok": true, "source": "fallback", "places": [] }
+```
+- 키는 서버(환경 변수)에만 있고 브라우저로 내려가지 않습니다. 프런트엔드는 오프라인 시설 사전 결과를 먼저 보여주고, `/api/places` 응답은 280ms 디바운스 뒤 도착하면 합쳐서 보여줍니다(중복 장소 제외).
+
 `GET /api/arrivals?nodeId=TSB313000583`
 
 ```json
@@ -125,7 +143,7 @@ TAGO_API_KEY=<서비스키> npx @azure/static-web-apps-cli start \
 - **원본 데이터 보존**: `jinan_bus_data.json`·`data.js`의 정류장 649개와 TAGO `nodeId`는 그대로 두고, 오타 교정·근접 묶기는 `index.html`의 화면 표시 단계에서만 처리합니다. 데이터를 재수집해도 앱은 별도 수정 없이 동작하며, 정비가 끝난 항목은 `index.html`의 `STOP_NAME_FIX` 매핑만 갱신하면 됩니다.
 - **예상 통과 시각은 추정치입니다**: 기점 출발 시각 표와 정류장 좌표 간 직선거리(Haversine × 도로 굴곡 계수 1.38 ÷ 평균 시속 33km/h + 정류장당 정차 25초)로 계산하므로 실제 운행·정체와 다를 수 있습니다. 실시간 도착정보(BIS) 배지와는 별개이며, 화면에는 항상 ‘예상’으로 표기합니다.
 - **PWA 아이콘 재생성**: `python3 jinan-bus/make_icons.py` → `azure-web/icons/*.png` (3번 원본 `downloads/jinan-bus-icon-v3.png`에서 리사이징 · 레거시 `icons/icon.svg`는 더 이상 연결하지 않음).
-- **검증**: `NODE_PATH=/workspace/.testenv/t/node_modules node jinan-bus/smoke-test.js` — 미니앱 테스트 + 웹앱의 예상 통과 시각·첫차/막차 배너·즐겨찾기·큰 글씨·지도 확대/마커 이동·PWA·푸터까지 검증합니다.
+- **검증**: `NODE_PATH=/workspace/.testenv/t/node_modules node jinan-bus/smoke-test.js` — 미니앱 테스트 + 웹앱의 예상 통과 시각·첫차/막차 배너·즐겨찾기·큰 글씨·지도 확대/마커 이동·PWA·푸터 + **우리 동네(localStorage `jinan_bus_home_area` 선택·복원·초기화·권역 칩 연동)** + **장소 검색(오프라인 사전 48곳·중앙초/배스킨라빈스 최근접 정류장·280ms 디바운스·`/api/places` 병합)** + **`/api/places` 모듈 단위 테스트(키 없음 fallback·카카오 응답 파싱·실패 시 200 fallback)** 까지 검증합니다.
 - **실시간 도착정보 활용신청**: TAGO 키가 `BusRouteInfoInqireService`(노선·정류장)만 신청된 상태라면 `ArvlInfoInqireService`(버스도착정보조회서비스)도 공공데이터포털에서 활용신청해야 실시간 값이 채워집니다. 신청 전에는 `totalCount: 0` → 자동으로 시간표 기준 표시.
 - TAGO는 동시 세션 30개 제한이 있어 간헐적으로 `resultCode 99(가용한 세션이 존재하지 않습니다)`가 올 수 있습니다. 이 경우에도 502 → 시간표 기준으로 안전하게 표시됩니다.
 - 데이터 갱신: 저장소 루트에서 `python3 jinan-bus/fetch_data.py && python3 jinan-bus/build_data.py` 실행 → `jinan_bus_data.json`과 `azure-web/data.js`가 새로 만들어집니다.

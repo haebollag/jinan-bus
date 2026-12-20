@@ -156,6 +156,25 @@ a { color: inherit; }
 .res-row .res-sub { margin-left: auto; font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
 .res-empty { padding: 14px; color: var(--quiet); font-size: 14px; }
 
+/* 장소·가게 검색 결과 (가까운 정류장 안내) */
+.place-item { border-top: 1px solid var(--fill-2); padding: 8px 14px 10px; }
+.place-item:first-of-type { border-top: 0; }
+.place-head { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; text-align: left; }
+.place-head .place-ico { flex: none; margin-top: 1px; }
+.place-head .place-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.place-head .res-name { font-weight: 800; }
+.place-head .res-sub { font-size: 12px; color: var(--quiet); }
+.place-near { margin: 2px 0 4px 24px; font-size: 12.5px; font-weight: 700; color: var(--green); }
+.place-stops { display: flex; flex-direction: column; gap: 4px; margin-left: 24px; }
+.place-stop {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 10px;
+  border-radius: 10px; background: var(--fill); text-align: left; font-size: 13.5px; font-weight: 700;
+  transition: transform 120ms ease-out;
+}
+.place-stop:active { transform: scale(.985); }
+.place-stop .ps-name { min-width: 0; color: var(--text); }
+.place-stop .ps-dist { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+
 /* ── 주요 버튼 / 칩 ───────────────────── */
 .primary {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -180,6 +199,48 @@ a { color: inherit; }
 }
 .chip:active { transform: scale(.96); }
 .chip.on { background: var(--key); color: var(--on-key); }
+.chip .chip-home { margin-right: 3px; }
+
+/* ── 우리 동네 (직접 선택 + 자동 기억) ─────── */
+.homebar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+  margin: 0 18px 8px; padding: 8px 10px 8px 12px;
+  border-radius: 16px; background: var(--green-bg); border: 1.5px solid var(--key);
+}
+.homebar .home-lbl { flex: none; font-size: 14px; font-weight: 800; color: var(--key); white-space: nowrap; }
+.homebar .home-select-wrap { position: relative; flex: 1 1 140px; min-width: 0; }
+.homebar select {
+  width: 100%; min-height: 46px; padding: 0 36px 0 12px;
+  border-radius: 12px; border: 0; background: var(--card); color: var(--text);
+  font-size: 16px; font-weight: 800; outline: none;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+.homebar select:focus { box-shadow: 0 0 0 2px var(--key); }
+.homebar .home-caret {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 12px; color: var(--quiet); pointer-events: none;
+}
+.homebar .home-status { flex: 1 1 100%; margin: 0 2px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+.homebar.saved .home-status { color: var(--green); font-weight: 700; }
+
+/* 우리 동네로 고정 안내 (권역 화면) */
+.home-fix {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-s);
+  background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700;
+}
+.home-fix button {
+  margin-left: auto; flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  background: var(--card); color: var(--text); font-size: 13px; font-weight: 800;
+  border: 1px solid var(--fill-2);
+}
+.home-fix-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  min-height: 48px; margin: 0 0 10px; padding: 0 14px; border-radius: var(--radius-s);
+  background: var(--card); color: var(--key); font-size: 14px; font-weight: 800;
+  border: 1.5px solid var(--key);
+}
+.home-fix-btn:active, .home-fix button:active { transform: scale(.98); }
 
 /* ── 출발지·도착지 길찾기 ─────────────── */
 .tripbar { margin: 0 18px 10px; display: flex; align-items: stretch; gap: 8px; }
@@ -646,6 +707,16 @@ html.bigtext .all-tt-head { font-size: 16px; }
 html.bigtext .all-tt-head span, html.bigtext .night-note { font-size: 15px; }
 html.bigtext .tech-details > summary { font-size: 16px; min-height: 54px; }
 html.bigtext .tech-body { font-size: 14.5px; }
+html.bigtext .homebar .home-lbl { font-size: 16px; }
+html.bigtext .homebar select { font-size: 19px; min-height: 52px; }
+html.bigtext .homebar .home-status { font-size: 14px; }
+html.bigtext .home-fix { font-size: 15px; }
+html.bigtext .home-fix button, html.bigtext .home-fix-btn { font-size: 15.5px; min-height: 50px; }
+html.bigtext .place-head .res-name { font-size: 18px; }
+html.bigtext .place-head .res-sub { font-size: 14px; }
+html.bigtext .place-near { font-size: 14.5px; }
+html.bigtext .place-stop { font-size: 15.5px; min-height: 50px; }
+html.bigtext .place-stop .ps-dist { font-size: 14px; }
 
 /* ── 앱처럼 쓰기(홈 화면에 추가) ───────────── */
 .install-bar {
@@ -720,6 +791,17 @@ html.bigtext .is-kakao { font-size: 16px; }
       <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 확인하세요</p>
       <p class="meta" id="metaLine">오늘의 버스 안내</p>
     </header>
+
+    <div class="homebar" id="homeAreaBar" aria-label="우리 동네 설정">
+      <label class="home-lbl" for="homeAreaSelect">🏡 우리 동네</label>
+      <span class="home-select-wrap">
+        <select id="homeAreaSelect" aria-label="우리 동네 선택">
+          <option value="">전체 (초기화)</option>
+        </select>
+        <span class="home-caret" aria-hidden="true">▾</span>
+      </span>
+      <span class="home-status" id="homeAreaStatus">동네를 고르면 다음에도 이 동네로 열려요</span>
+    </div>
 
     <div class="install-bar" id="installBar">
       <span class="install-ico" aria-hidden="true">📲</span>
@@ -1015,6 +1097,115 @@ html.bigtext .is-kakao { font-size: 16px; }
     el.hidden = !on;
     el.innerHTML = on ? '<span class="market-dot" aria-hidden="true"></span>' + MARKET_HINT_TEXT : '';
   }
+  /* ── 우리 동네 (직접 선택 + 자동 기억) ───────
+     상단의 ‘우리 동네’ 선택이나 읍·면 권역 칩으로 고른 동네를 localStorage(jinan_bus_home_area)에
+     저장하고, 다음 접속 때 그 동네 권역 화면·지도 중심·주변 정류장으로 바로 열어준다.
+     저장값이 없으면 기존처럼 전체/진안읍 중심 기본 화면으로 연다. */
+  var HOME_AREA_KEY = 'jinan_bus_home_area';
+  var HOME_AREAS = [
+    { id: 'jinan', name: '진안읍' },
+    { id: 'bugwi', name: '부귀면' },
+    { id: 'maryeong', name: '마령면' },
+    { id: 'baegun', name: '백운면' },
+    { id: 'seongsu', name: '성수면' },
+    { id: 'jeongcheon', name: '정천면' },
+    { id: 'jucheon', name: '주천면' },
+    { id: 'yongdam', name: '용담면' },
+    { id: 'sangjeon', name: '상전면' },
+    { id: 'ancheon', name: '안천면' },
+    { id: 'donghyang', name: '동향면' }
+  ];
+  function homeAreaName(id) {
+    for (var i = 0; i < HOME_AREAS.length; i++) if (HOME_AREAS[i].id === id) return HOME_AREAS[i].name;
+    return '';
+  }
+  var savedHomeArea = (function () {
+    var v = storageGet(HOME_AREA_KEY);
+    return v && homeAreaName(v) ? v : '';
+  })();
+
+  /* ── 장소·가게 검색 — 오프라인 진안 주요 시설 사전 ───────────────
+     좌표는 카카오맵 장소 조회(2026-12-20)와 진안군 버스정류장 좌표 기준.
+     KAKAO_REST_API_KEY가 아직 설정되지 않아도(또는 카카오 호출이 실패해도) 학교·관공서·의료기관·
+     관광지·주요 거점을 바로 찾아 가장 가까운 정류장을 안내한다. */
+  var OFFLINE_PLACES = [
+    { name: '진안중앙초등학교', aliases: ['중앙초등학교', '중앙초'], address: '진안읍 학천변이 37-6', category: '초등학교', lat: 35.795691, lng: 127.435989 },
+    { name: '진안초등학교', aliases: ['진안초'], address: '진안읍 중앙로 55', category: '초등학교', lat: 35.790966, lng: 127.423591 },
+    { name: '진안중학교', aliases: ['진안중'], address: '진안읍 상역로 86', category: '중학교', lat: 35.800677, lng: 127.418479 },
+    { name: '진안여자중학교', aliases: ['진안여중'], address: '진안읍 어영골길 33', category: '중학교', lat: 35.801143, lng: 127.420499 },
+    { name: '진안제일고등학교', aliases: ['진안고등학교', '진안고', '제일고'], address: '진안읍 대광3길 25-5', category: '고등학교', lat: 35.786733, lng: 127.420737 },
+    { name: '한국기술부사관고등학교', aliases: ['진안공업고등학교', '진안공고'], address: '진안읍 상역로 96', category: '고등학교', lat: 35.800765, lng: 127.417231 },
+    { name: '진안군청', aliases: ['군청'], address: '진안읍 중앙로 67', category: '군청', lat: 35.791772, lng: 127.424865 },
+    { name: '진안경찰서', aliases: ['경찰서'], address: '진안읍 우화산길 3', category: '경찰서', lat: 35.791408, lng: 127.426001 },
+    { name: '진안우체국', aliases: ['우체국'], address: '진안읍 진무로 1114', category: '우체국', lat: 35.792056, lng: 127.430364 },
+    { name: '진안군의료원', aliases: ['의료원'], address: '진안읍 진무로 1145', category: '병원', lat: 35.795273, lng: 127.432418 },
+    { name: '진안군보건소', aliases: ['보건소'], address: '진안읍 진무로 1189', category: '보건소', lat: 35.797307, lng: 127.434758 },
+    { name: '진안고원시장', aliases: ['진안시장', '진안장', '5일장'], address: '진안읍 시장1길 16', category: '시장', lat: 35.792701, lng: 127.429384 },
+    { name: '카페우화', aliases: ['카페 우화', '우화카페'], address: '진안읍 우화2길 22', category: '카페', lat: 35.790168, lng: 127.429580 },
+    { name: '진안군국민체육센터', aliases: ['국민체육센터', '체육센터'], address: '진안읍 우화2길 47-9', category: '체육관', lat: 35.788368, lng: 127.430126 },
+    { name: '진안도서관', aliases: ['진안공공도서관', '공공도서관', '도서관'], address: '진안읍 대광길 4', category: '도서관', lat: 35.789226, lng: 127.422001 },
+    { name: '진안소방서', aliases: ['소방서'], address: '진안읍 쇠징계로 9', category: '소방서', lat: 35.798921, lng: 127.435491 },
+    { name: '진안농협', aliases: ['농협'], address: '진안읍 진무로 1150', category: '은행', lat: 35.794256, lng: 127.433111 },
+    { name: '무진장축협하나로마트', aliases: ['하나로마트', '축협'], address: '진안읍 중앙로 73', category: '하나로마트', lat: 35.791897, lng: 127.425466 },
+    { name: '진안홍삼한방센터', aliases: ['홍삼한방센터', '한방센터'], address: '진안읍 진무로 1166', category: '홍삼', lat: 35.794839, lng: 127.434307 },
+    { name: '진안문화원', aliases: ['문화원'], address: '진안읍 중앙로 66', category: '문화원', lat: 35.790674, lng: 127.425594 },
+    { name: '전주지방법원 진안군법원', aliases: ['진안법원', '군법원'], address: '진안읍 우화산길 8', category: '법원', lat: 35.790850, lng: 127.425794 },
+    { name: '진안군복합노인복지타운', aliases: ['노인복지타운'], address: '진안읍 마이산로 76', category: '노인복지시설', lat: 35.780525, lng: 127.418492 },
+    { name: '배스킨라빈스 전북진안점', aliases: ['배스킨라빈스', '베라'], address: '진안읍 진무로 1104', category: '아이스크림', lat: 35.791880, lng: 127.429301 },
+    { name: '마이산북부관광정보센터', aliases: ['마이산북부', '마이산 북부'], address: '진안읍 마이산로 130', category: '관광안내소', lat: 35.775498, lng: 127.417882 },
+    { name: '마이산남부관광정보센터', aliases: ['마이산남부', '마이산 남부'], address: '마령면 마이산남로', category: '관광안내소', lat: 35.755061, lng: 127.394340 },
+    { name: '마이산 탑사', aliases: ['탑사', '마이산탑사'], address: '마령면 마이산남로 367', category: '사찰', lat: 35.758641, lng: 127.411584 },
+    { name: '운일암반일암', aliases: ['운일암', '반일암'], address: '주천면 동상주천로 1716', category: '유원지', lat: 35.982733, lng: 127.388315 },
+    { name: '부귀면행정복지센터', aliases: ['부귀면사무소', '부귀면'], address: '부귀면 부귀로 305-7', category: '행정복지센터', lat: 35.837327, lng: 127.360333 },
+    { name: '부귀초등학교', aliases: ['부귀초'], address: '부귀면 부귀로 313-9', category: '초등학교', lat: 35.837830, lng: 127.360995 },
+    { name: '장승초등학교', aliases: ['장승초'], address: '부귀면 곰티로 1287', category: '초등학교', lat: 35.799394, lng: 127.334615 },
+    { name: '마령면행정복지센터', aliases: ['마령면사무소', '마령면'], address: '마령면 솔안2길 8', category: '행정복지센터', lat: 35.734443, lng: 127.370812 },
+    { name: '마령초등학교', aliases: ['마령초'], address: '마령면 임진로 2122', category: '초등학교', lat: 35.735515, lng: 127.369376 },
+    { name: '마령중학교', aliases: ['마령중'], address: '마령면 임진로 2086', category: '중학교', lat: 35.732897, lng: 127.371928 },
+    { name: '백운면사무소', aliases: ['백운면행정복지센터', '백운면'], address: '백운면 임진로 1297', category: '행정복지센터', lat: 35.689415, lng: 127.395952 },
+    { name: '백운초등학교', aliases: ['백운초'], address: '백운면 임진로 1340-8', category: '초등학교', lat: 35.692016, lng: 127.398638 },
+    { name: '백운중학교', aliases: ['백운중'], address: '백운면 임진로 1298', category: '중학교', lat: 35.688955, lng: 127.397584 },
+    { name: '성수면행정복지센터', aliases: ['성수면사무소', '성수면'], address: '성수면 관진로 783', category: '행정복지센터', lat: 35.708545, lng: 127.323277 },
+    { name: '정천면행정복지센터', aliases: ['정천면사무소', '정천면'], address: '정천면 봉학로 66', category: '행정복지센터', lat: 35.873167, lng: 127.428617 },
+    { name: '조림초등학교', aliases: ['조림초'], address: '정천면 봉학로 52', category: '초등학교', lat: 35.872487, lng: 127.430381 },
+    { name: '주천면사무소', aliases: ['주천면행정복지센터', '주천면'], address: '주천면 동상주천로 2213', category: '행정복지센터', lat: 35.975217, lng: 127.425438 },
+    { name: '주천초등학교', aliases: ['주천초'], address: '주천면 동상주천로 2225', category: '초등학교', lat: 35.976342, lng: 127.426309 },
+    { name: '용담면행정복지센터', aliases: ['용담면사무소', '용담면'], address: '용담면 대송로 17', category: '행정복지센터', lat: 35.966614, lng: 127.520121 },
+    { name: '송풍초등학교', aliases: ['송풍초'], address: '용담면 안용로 1005', category: '초등학교', lat: 35.964722, lng: 127.518233 },
+    { name: '상전면행정복지센터', aliases: ['상전면사무소', '상전면'], address: '상전면 주평로 41', category: '행정복지센터', lat: 35.823001, lng: 127.487135 },
+    { name: '안천면사무소', aliases: ['안천면행정복지센터', '안천면'], address: '안천면 진무로 2998', category: '행정복지센터', lat: 35.897123, lng: 127.552913 },
+    { name: '안천초등학교', aliases: ['안천초'], address: '안천면 진무로 3071-9', category: '초등학교', lat: 35.900698, lng: 127.560076 },
+    { name: '동향면행정복지센터', aliases: ['동향면사무소', '동향면'], address: '동향면 진성로 1609', category: '행정복지센터', lat: 35.838215, lng: 127.567285 },
+    { name: '동향초등학교', aliases: ['동향초'], address: '동향면 하양지1길 5', category: '초등학교', lat: 35.839762, lng: 127.566585 }
+  ];
+
+  function nearestStops(lat, lng, n) {
+    if (!lat || !lng) return [];
+    var out = [];
+    stops.forEach(function (s) {
+      if (!s.lat || !s.lng) return;
+      out.push({ s: s, d: haversine(lat, lng, s.lat, s.lng) });
+    });
+    out.sort(function (a, b) { return a.d - b.d || b.s.routes.length - a.s.routes.length; });
+    return out.slice(0, n || 3);
+  }
+  function walkMin(m) { return Math.max(1, Math.ceil(m / 80)); }
+  function placeDistText(m) { return '약 ' + fmtDist(m) + ' · 도보 ' + walkMin(m) + '분'; }
+  function matchOfflinePlaces(q, limit) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var hits = [];
+    OFFLINE_PLACES.forEach(function (p) {
+      var hay = [norm(p.name)].concat((p.aliases || []).map(norm));
+      var found = false;
+      for (var i = 0; i < hay.length; i++) { if (hay[i].indexOf(nq) >= 0) { found = true; break; } }
+      if (!found) return;
+      hits.push({ p: p, rank: norm(p.name).indexOf(nq) === 0 ? 0 : 1 });
+    });
+    hits.sort(function (a, b) { return a.rank - b.rank || a.p.name.length - b.p.name.length; });
+    return hits.slice(0, limit || 5).map(function (x) { return x.p; });
+  }
+
   updateMetaLine();
   window.JinanBus = {
     greetingForHour: greetingForHour,
@@ -1039,6 +1230,13 @@ html.bigtext .is-kakao { font-size: 16px; }
         stops: r.stops.map(function (s) { return s.name; }) };
     },
     allRoutes: function () { return routes.map(function (r) { return r.id; }); },
+    homeAreaKey: HOME_AREA_KEY,
+    homeAreas: HOME_AREAS.map(function (a) { return { id: a.id, name: a.name }; }),
+    offlinePlaceCount: OFFLINE_PLACES.length,
+    offlinePlaces: function () { return OFFLINE_PLACES.map(function (p) { return { name: p.name, address: p.address, category: p.category, lat: p.lat, lng: p.lng }; }); },
+    nearestStops: function (lat, lng, n) {
+      return nearestStops(lat, lng, n || 3).map(function (x) { return { id: x.s.id, name: x.s.name, d: Math.round(x.d) }; });
+    },
     groupOf: function (id) {
       var s = stopById.get(id);
       return s ? { id: s.id, name: s.name, memberIds: s.memberIds.slice(), routeCount: s.routes.length } : null;
@@ -1091,6 +1289,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   var FAV_KEY = 'jinanBusFavoritesV1';
   function storageGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function storageSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function storageRemove(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
 
   function favOfStop(s) { return { type: 'stop', id: s.id, name: s.name }; }
   function favOfTrip(from, to) {
@@ -1602,7 +1801,11 @@ html.bigtext .is-kakao { font-size: 16px; }
   if (mainMapExpandBtn) mainMapExpandBtn.addEventListener('click', function () { toggleMapExpand(this); });
 
   /* ── 상태 / 뷰 ────────────────────────── */
-  var state = { view: { type: 'home' }, history: [], area: 'all', rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false };
+  // 저장된 ‘우리 동네’가 있으면 그 동네 권역 화면·지도로 바로 시작한다. 없으면 기존 기본(전체·진안읍 중심).
+  var initialState = savedHomeArea
+    ? { area: savedHomeArea, view: { type: 'area', id: savedHomeArea } }
+    : { area: 'all', view: { type: 'home' } };
+  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false };
   var trip = { from: null, to: null };
   var viewEl = document.getElementById('view');
   var searchEl = document.getElementById('search');
@@ -1614,6 +1817,48 @@ html.bigtext .is-kakao { font-size: 16px; }
   var globalSearchBox = document.getElementById('globalSearchBox');
   var nearBtn = document.getElementById('nearBtn');
   var areaChipsEl = document.getElementById('areaChips');
+  var homeAreaBar = document.getElementById('homeAreaBar');
+  var homeAreaSelect = document.getElementById('homeAreaSelect');
+  var homeAreaStatus = document.getElementById('homeAreaStatus');
+  function renderHomeAreaBar() {
+    if (!homeAreaSelect) return;
+    if (homeAreaSelect.options.length <= 1) {
+      HOME_AREAS.forEach(function (a) {
+        var op = document.createElement('option');
+        op.value = a.id;
+        op.textContent = a.name;
+        homeAreaSelect.appendChild(op);
+      });
+    }
+    homeAreaSelect.value = savedHomeArea || '';
+    if (homeAreaBar) homeAreaBar.classList.toggle('saved', !!savedHomeArea);
+    if (homeAreaStatus) {
+      homeAreaStatus.textContent = savedHomeArea
+        ? '🏡 ' + homeAreaName(savedHomeArea) + '으로 저장됨 · 앱을 다시 열어도 이 동네로 열려요'
+        : '동네를 고르면 다음에도 이 동네로 열려요';
+    }
+  }
+  function persistHomeArea(areaId) {
+    savedHomeArea = (areaId && homeAreaName(areaId)) ? areaId : '';
+    if (savedHomeArea) storageSet(HOME_AREA_KEY, savedHomeArea);
+    else storageRemove(HOME_AREA_KEY);
+    renderHomeAreaBar();
+  }
+  if (homeAreaSelect) homeAreaSelect.addEventListener('change', function () {
+    var val = homeAreaSelect.value;
+    if (!val) {
+      // ‘전체 (초기화)’ — 저장된 우리 동네를 지우고 기본 홈 화면으로 돌아간다.
+      persistHomeArea('');
+      state.area = 'all';
+      state.view = { type: 'home' };
+      state.history = [];
+      renderChips();
+      render();
+      return;
+    }
+    persistHomeArea(val);
+    selectArea(val);
+  });
 
   function openPicker(which) {
     pushView({ type: 'pick', which: which });
@@ -1637,11 +1882,13 @@ html.bigtext .is-kakao { font-size: 16px; }
   function updateChrome() {
     var v = state.view.type;
     var picking = v === 'pick';
+    if (!picking) cancelPlaceApi();
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
     if (tripbar) tripbar.hidden = !tripVisible;
     if (globalSearchBox) globalSearchBox.hidden = picking;
     if (nearBtn) nearBtn.hidden = picking;
     if (areaChipsEl) areaChipsEl.hidden = picking;
+    if (homeAreaBar) homeAreaBar.hidden = picking;
     if (tripFromVal) tripFromVal.textContent = trip.from ? trip.from.name : '출발지를 고르세요';
     if (tripToVal) tripToVal.textContent = trip.to ? trip.to.name : '어디로 가시나요?';
     var fb = document.getElementById('tripFromBtn'), tb = document.getElementById('tripToBtn');
@@ -1723,13 +1970,20 @@ html.bigtext .is-kakao { font-size: 16px; }
     var wrap = document.getElementById('areaChips');
     var html = '<button type="button" class="chip' + (state.area === 'all' ? ' on' : '') + '" data-area="all" role="tab">전체</button>';
     DATA.meta.areas.forEach(function (a) {
-      html += '<button type="button" class="chip' + (state.area === a.id ? ' on' : '') + '" data-area="' + esc(a.id) + '" role="tab">' + esc(a.name) + '</button>';
+      var isHome = a.id === savedHomeArea;
+      html += '<button type="button" class="chip' + (state.area === a.id ? ' on' : '') + (isHome ? ' home' : '') + '" data-area="' + esc(a.id) + '" role="tab"' +
+        (isHome ? ' title="우리 동네로 저장됨"' : '') + '>' +
+        (isHome ? '<span class="chip-home" aria-label="우리 동네">🏡</span>' : '') + esc(a.name) + '</button>';
     });
     wrap.innerHTML = html;
   }
   document.getElementById('areaChips').addEventListener('click', function (e) {
     var b = e.target.closest('[data-area]');
-    if (b) selectArea(b.getAttribute('data-area'));
+    if (!b) return;
+    var aid = b.getAttribute('data-area');
+    // 읍·면 권역 칩을 누르면 그 동네가 ‘우리 동네’로 바로 저장·연동된다. (전체·마이산·전주·장수 칩은 저장값 유지)
+    if (homeAreaName(aid)) persistHomeArea(aid);
+    selectArea(aid);
   });
 
   function render() {
@@ -1752,7 +2006,7 @@ html.bigtext .is-kakao { font-size: 16px; }
     var html = '<button type="button" class="back" data-back>← 뒤로</button>';
     html += '<h2 class="vhead">' + esc(title) + '</h2>';
     html += '<p class="vsub">' + esc(sub) + '</p>';
-    html += '<div class="searchbox pickbox"><input id="pickSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="정류장·동네 검색 (예: 진안터미널, 부귀면, 전주역)" aria-label="' + (which === 'from' ? '출발지' : '도착지') + ' 검색"></div>';
+    html += '<div class="searchbox pickbox"><input id="pickSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="정류장·동네·장소 검색 (예: 진안터미널, 부귀면, 중앙초, 배스킨라빈스)" aria-label="' + (which === 'from' ? '출발지' : '도착지') + ' 검색"></div>';
     if (cur) html += '<div class="df-active">선택됨: ' + esc(cur.name) + (cur.type === 'area' ? ' (권역)' : '') + '<button type="button" data-pick-clear>선택 해제</button></div>';
     html += '<div class="section-title">빠른 선택</div><div class="chips inview">';
     QUICK_PICKS.forEach(function (q, i) {
@@ -1772,6 +2026,74 @@ html.bigtext .is-kakao { font-size: 16px; }
     }
     var panel = document.getElementById('panel');
     if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  /* ── 장소·가게 검색 결과 (오프라인 사전 + /api/places, 280ms 디바운스) ── */
+  var PLACE_API_DEBOUNCE_MS = 280;
+  var pickApi = { cache: {}, pending: '', timer: null, token: 0 };
+  function cancelPlaceApi() {
+    if (pickApi.timer) { clearTimeout(pickApi.timer); pickApi.timer = null; }
+    pickApi.token++;
+  }
+  function schedulePlaceApi(rawQ, nq) {
+    if (pickApi.cache[nq] || pickApi.pending === nq) return;
+    if (pickApi.timer) clearTimeout(pickApi.timer);
+    var token = pickApi.token;
+    pickApi.timer = setTimeout(function () {
+      pickApi.timer = null;
+      if (token !== pickApi.token) return;
+      if (state.view.type !== 'pick') return;
+      if (typeof fetch !== 'function') { pickApi.cache[nq] = []; return; }
+      pickApi.pending = nq;
+      fetch('/api/places?q=' + encodeURIComponent(String(rawQ || '').trim()), { headers: { 'Accept': 'application/json' } })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (json) {
+          var list = (json && json.ok && Array.isArray(json.places)) ? json.places : [];
+          pickApi.cache[nq] = list.map(function (p) {
+            return {
+              name: String((p && p.name) || ''), address: String((p && p.address) || ''),
+              category: String((p && p.category) || ''), lat: Number(p && p.lat), lng: Number(p && p.lng)
+            };
+          }).filter(function (p) { return p.name && isFinite(p.lat) && isFinite(p.lng) && p.lat && p.lng; });
+        })
+        .catch(function () { pickApi.cache[nq] = []; })
+        .then(function () {
+          if (pickApi.pending === nq) pickApi.pending = '';
+          if (token !== pickApi.token) return;
+          if (state.view.type !== 'pick') return;
+          var inp = document.getElementById('pickSearch');
+          if (inp && norm(inp.value) === nq) renderPickResults(inp.value);
+        });
+    }, PLACE_API_DEBOUNCE_MS);
+  }
+  function placeItemHtml(pl, source) {
+    var near = (pl.lat && pl.lng) ? nearestStops(pl.lat, pl.lng, 3) : [];
+    var sub = [pl.category, pl.address].filter(Boolean).join(' · ');
+    var html = '<div class="place-item" data-place-item data-place-source="' + esc(source || 'offline') + '">';
+    if (near.length) {
+      html += '<button type="button" class="place-head" data-pick-stop="' + esc(near[0].s.id) + '" data-pick-place="1" title="가장 가까운 정류장으로 선택">' +
+        '<span class="place-ico" aria-hidden="true">📍</span><span class="place-txt">' +
+        '<span class="res-name">' + esc(pl.name) + '</span>' +
+        (sub ? '<span class="res-sub">' + esc(sub) + '</span>' : '') +
+        '</span></button>';
+    } else {
+      html += '<div class="place-head"><span class="place-ico" aria-hidden="true">📍</span><span class="place-txt">' +
+        '<span class="res-name">' + esc(pl.name) + '</span>' +
+        (sub ? '<span class="res-sub">' + esc(sub) + '</span>' : '') + '</span></div>';
+    }
+    if (near.length) {
+      html += '<div class="place-near">' + esc(pl.name) + ' 근처 정류장:</div><div class="place-stops">';
+      near.forEach(function (x) {
+        html += '<button type="button" class="place-stop" data-pick-stop="' + esc(x.s.id) + '">' +
+          '<span class="ps-name">' + esc(x.s.name) + '</span>' +
+          '<span class="ps-dist">(' + esc(placeDistText(x.d)) + ')</span></button>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="place-near">근처 정류장을 찾지 못했어요.</div>';
+    }
+    html += '</div>';
+    return html;
   }
 
   function renderPickResults(q) {
@@ -1803,7 +2125,30 @@ html.bigtext .is-kakao { font-size: 16px; }
           '<span class="res-sub">' + esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선</span></button>';
       });
     }
-    if (!html) html = '<div class="res-empty">검색 결과가 없어요. 정류장 이름이나 권역 이름으로 검색해 보세요.</div>';
+    // 장소·가게 결과: 2글자 이상일 때만 검색(오프라인 사전 즉시 + /api/places는 280ms 디바운스)
+    var places = [];
+    if (nq.length >= 2) {
+      matchOfflinePlaces(q, 5).forEach(function (p) { places.push({ pl: p, source: 'offline' }); });
+      var cached = pickApi.cache[nq];
+      if (cached && cached.length) {
+        cached.forEach(function (p) {
+          var dup = places.some(function (x) {
+            if (norm(x.pl.name) === norm(p.name)) return true;
+            if (x.pl.lat && x.pl.lng && p.lat && p.lng && haversine(x.pl.lat, x.pl.lng, p.lat, p.lng) < 150) return true;
+            return false;
+          });
+          if (!dup) places.push({ pl: p, source: 'kakao' });
+        });
+      }
+      schedulePlaceApi(q, nq);
+    } else {
+      cancelPlaceApi();
+    }
+    if (places.length) {
+      html += '<div class="res-group">장소 · 가게 (근처 정류장 안내)</div>';
+      places.slice(0, 8).forEach(function (x) { html += placeItemHtml(x.pl, x.source); });
+    }
+    if (!html) html = '<div class="res-empty">검색 결과가 없어요. 정류장·동네 이름이나 학교·가게 이름(예: 중앙초, 배스킨라빈스)으로 검색해 보세요.</div>';
     wrap.innerHTML = html;
   }
 
@@ -2005,7 +2350,16 @@ html.bigtext .is-kakao { font-size: 16px; }
       .sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); });
     var rlist = routes.filter(function (r) { return r.areas && r.areas.indexOf(areaId) >= 0; }).sort(function (a, b) { return routeNum(a) - routeNum(b); });
     if (hasLeaflet) { clearRoute(); clearHi(); clearBase(); addStopDots(list, { noPopup: true }); fitStops(list, 13); }
-    var html = '<div class="section-title">' + esc(AREA_NAME[areaId]) + ' 정류장 ' + list.length + '곳</div><div class="card">';
+    var html = '';
+    if (homeAreaName(areaId)) {
+      if (savedHomeArea === areaId) {
+        html += '<div class="home-fix on" role="status">🏡 우리 동네로 저장됨 · 앱을 다시 열어도 ' + esc(AREA_NAME[areaId]) + '으로 열려요' +
+          '<button type="button" data-home-clear>우리 동네 해제</button></div>';
+      } else {
+        html += '<button type="button" class="home-fix-btn" data-set-home="' + esc(areaId) + '">🏡 이 동네를 우리 동네로 저장</button>';
+      }
+    }
+    html += '<div class="section-title">' + (savedHomeArea === areaId ? '🏡 ' + esc(AREA_NAME[areaId]) + ' 우리 동네 정류장 ' : esc(AREA_NAME[areaId]) + ' 정류장 ') + list.length + '곳</div><div class="card">';
     list.forEach(function (s) {
       html += '<button type="button" class="list-row" data-stop="' + esc(s.id) + '">' +
         '<span class="nm">' + esc(s.name) + (s.no ? ' <span class="sub">' + esc(s.no) + '</span>' : '') + '</span>' +
@@ -2432,6 +2786,10 @@ html.bigtext .is-kakao { font-size: 16px; }
   /* ── 뷰 내부 클릭 처리 ─────────────────── */
   viewEl.addEventListener('click', function (e) {
     var closest = e.target.closest ? function (sel) { return e.target.closest(sel); } : function () { return null; };
+    var setHomeB = closest('[data-set-home]');
+    if (setHomeB) { persistHomeArea(setHomeB.getAttribute('data-set-home')); renderChips(); render(); return; }
+    var clearHomeB = closest('[data-home-clear]');
+    if (clearHomeB) { persistHomeArea(''); renderChips(); render(); return; }
     var gotob = closest('[data-goto-stop]');
     if (gotob) { selectStop(gotob.getAttribute('data-goto-stop')); return; }
     var delb = closest('[data-fav-del]');
@@ -2744,6 +3102,7 @@ html.bigtext .is-kakao { font-size: 16px; }
   }
 
   /* ── 시작 ─────────────────────────────── */
+  renderHomeAreaBar();
   renderChips();
   render();
   window.addEventListener('hashchange', function () {});
