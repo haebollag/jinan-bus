@@ -210,6 +210,10 @@ html.bigtext .hero .market-hint { font-size: 14px; }
   max-height: 46dvh; overflow-y: auto;
 }
 .results .res-group { padding: 8px 14px 2px; font-size: 12px; color: var(--quiet); }
+/* 출발·도착 선택(#pickResults.card) 목록의 묶음 제목 — 카드 테두리에 바짝 붙지 않게 안쪽 여백을 준다 (2026-12-23) */
+#pickResults .res-group { padding: 10px 14px 3px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+#pickResults .res-group:first-child { padding-top: 8px; }
+#pickResults .res-row + .res-group { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--fill-2); }
 .res-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 46px; padding: 8px 14px; text-align: left;
@@ -849,6 +853,7 @@ html.bigtext .top .tagline { grid-column: 1 / -1; font-size: 15px; }
 html.bigtext .top .meta { font-size: 14px; }
 html.bigtext .searchbox input { font-size: 18px; min-height: 52px; }
 html.bigtext .results .res-group { font-size: 14px; }
+html.bigtext #pickResults .res-group { font-size: 15px; }
 html.bigtext .res-row { font-size: 17px; min-height: 54px; }
 html.bigtext .res-row .res-sub { font-size: 14px; }
 html.bigtext .primary { font-size: 18px; min-height: 54px; }
@@ -1199,6 +1204,25 @@ html.bigtext body.clean-home:not(.clean-more-open) .clean-foot { font-size: 14px
   }
 }
 
+/* ===== 홈에서 지도를 펼친 상태 (2026-12-23 · bus-map-open-hero) =====
+   홈(clean-home)에서 ‘🗺️ 지도 보기’로 지도를 열면 320px 큰 클레이 히어로를 슬림 헤더(제목·큰 글씨)만 남기고
+   접어, 지도 바로 아래 출발/도착 카드 → 📍 내 주변 정류장 · 🗺️ 지도 닫기 줄이 잘리지 않고 한 화면에 들어오게 한다.
+   ‘🗺️ 지도 닫기’를 누르면 큰 클레이 히어로 홈으로 그대로 복귀한다. */
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero {
+  height: auto; min-height: 0;
+  margin: 6px 12px 0;
+  border: 0; border-radius: 0;
+  background: transparent; box-shadow: none;
+  overflow: visible;
+}
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .hero-inner { height: auto; justify-content: flex-start; }
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .hero-art,
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .hero-shade { display: none; }
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .top { padding: 10px 18px 2px; align-content: center; }
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .top h1 { font-size: 23px; }
+html.bigtext body.clean-home:not(.map-collapsed):not(.clean-more-open) #homeHero .top h1 { font-size: 27px; }
+body.clean-home:not(.map-collapsed):not(.clean-more-open) #tripbar { margin-top: 10px; }
+
 /* ===== 노선 타임라인 3단 분할 (2026-12-22 · bus-clean-timeline) ===== */
 .tl-summary {
   margin: 2px 0 10px; padding: 12px 16px 13px;
@@ -1344,20 +1368,17 @@ body.view-area #subNav {
   background: var(--ground);
 }
 .subnav-btn {
-  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px;
+  flex: 1 1 100%; min-width: 0; min-height: 44px; padding: 0 14px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   border-radius: 999px;
   border: 1.5px solid var(--key);
   background: var(--surface); color: var(--key);
-  font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+  font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
   box-shadow: 0 2px 8px -4px rgb(30 86 49 / .35);
   transition: transform 120ms ease-out, background 120ms ease-out;
 }
 .subnav-btn:active { transform: scale(.97); background: var(--green-bg); }
-.subnav-back { flex: 1.35 1 0; }
-.subnav-home { flex: 1 1 0; background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: 0 6px 14px -8px rgb(30 86 49 / .7); }
-.subnav-home:active { background: var(--key); opacity: .88; }
-html.bigtext .subnav-btn { min-height: 50px; font-size: 17px; }
+html.bigtext .subnav-btn { min-height: 50px; font-size: 18px; }
 /* 제목·로고를 눌러도 홈으로 돌아간다 */
 #homeHero .top h1 { cursor: pointer; }
 #homeHero .top .brand-bus { cursor: pointer; }
@@ -1448,7 +1469,6 @@ html.bigtext .pick-toast { font-size: 15px; }
 
     <nav class="subnav" id="subNav" aria-label="화면 이동" hidden>
       <button type="button" class="subnav-btn subnav-back" data-back aria-label="뒤로 가기">← 뒤로</button>
-      <button type="button" class="subnav-btn subnav-home" id="subHomeBtn" aria-label="진안 버스 홈으로 가기">홈</button>
     </nav>
 
     <div class="install-bar" id="installBar">
@@ -2590,6 +2610,10 @@ html.bigtext .pick-toast { font-size: 15px; }
     if (!isHomeLikeView()) return;
     state.homeMapOpen = !state.homeMapOpen;
     applyHomeMapState();
+    // 지도를 열고 닫을 때 패널을 맨 위로 돌려 출발/도착 카드·보조 버튼이 잘리지 않게 한다.
+    var panel = document.getElementById('panel');
+    if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    else if (panel) panel.scrollTop = 0;
   }
   var homeMapToggleBtn = document.getElementById('homeMapToggle');
   if (homeMapToggleBtn) homeMapToggleBtn.addEventListener('click', function () { toggleHomeMap(); });
@@ -2654,10 +2678,8 @@ html.bigtext .pick-toast { font-size: 15px; }
   var areaChipsEl = document.getElementById('areaChips');
   var heroEl = document.getElementById('homeHero');
   var subNavEl = document.getElementById('subNav');
-  var subHomeBtn = document.getElementById('subHomeBtn');
 
-  // 하위 화면(near·stop·route·area)의 '홈' 버튼 · 상단 제목 탭 — 출발·도착과 히스토리를 모두 비우고
-  // 깔끔한 첫 화면으로 돌아간다.
+  // 상단 제목·로고 탭 — 출발·도착과 히스토리를 모두 비우고 깔끔한 첫 화면으로 돌아간다.
   function goHomeClean() {
     trip.from = null; trip.to = null;
     state.history = [];
@@ -3158,6 +3180,14 @@ html.bigtext .pick-toast { font-size: 15px; }
     return html;
   }
 
+  // 출발·도착 선택 목록의 정류장 한 줄 — 반대편 칸과 같은 정류장이면 흐림 + 안내(중복 선택 차단)
+  function pickStopRowHtml(s, pickWhich) {
+    var sameAsOther = pickWhich === 'to' ? sameRefStop(trip.from, stopRef(s)) : (pickWhich === 'from' ? sameRefStop(trip.to, stopRef(s)) : false);
+    return '<button type="button" class="res-row' + (sameAsOther ? ' is-same' : '') + '" data-pick-stop="' + esc(s.id) + '"' +
+      (sameAsOther ? ' aria-disabled="true"' : '') + '><span class="res-name">' + esc(s.name) + '</span>' +
+      '<span class="res-sub">' + (sameAsOther ? (pickWhich === 'to' ? '출발지와 같음' : '도착지와 같음') : esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선') + '</span></button>';
+  }
+
   function renderPickResults(q, opts) {
     opts = opts || {};
     var wrap = document.getElementById('pickResults');
@@ -3184,6 +3214,7 @@ html.bigtext .pick-toast { font-size: 15px; }
         });
       }
     }
+    var pickWhich = state.view && state.view.which;
     var sres;
     if (!nq) {
       sres = stops.slice().sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); }).slice(0, 20);
@@ -3191,15 +3222,29 @@ html.bigtext .pick-toast { font-size: 15px; }
       sres = stops.filter(function (s) { return stopMatchesQuery(s, nq); })
         .sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); }).slice(0, 30);
     }
+    // 검색어가 없을 때: 내가 저장한 즐겨찾기 정류장(⭐)을 맨 위 ‘★ 내 즐겨찾기’로 먼저 보여 주고,
+    // 이어서 ‘자주 찾는 정류장 (노선 많은 순)’을 보여 준다. 탭 한 번으로 출발/도착에 바로 선택된다.
+    var favPickStops = [];
+    if (!nq) {
+      favorites.forEach(function (f) {
+        if (!f || f.type !== 'stop' || !f.id) return;
+        var fs = stopById.get(f.id);
+        if (!fs) return;
+        if (favPickStops.some(function (x) { return x.id === fs.id; })) return;
+        favPickStops.push(fs);
+      });
+    }
+    if (favPickStops.length) {
+      html += '<div class="res-group">★ 내 즐겨찾기</div>';
+      favPickStops.forEach(function (s) { html += pickStopRowHtml(s, pickWhich); });
+      // 즐겨찾기로 이미 보여 준 정류장은 ‘자주 찾는 정류장’ 목록에서 빼서 같은 줄이 두 번 나오지 않게 한다.
+      var favIds = {};
+      favPickStops.forEach(function (s) { favIds[s.id] = true; });
+      sres = sres.filter(function (s) { return !favIds[s.id]; });
+    }
     if (sres.length) {
       html += '<div class="res-group">' + (nq ? '정류장' : '자주 찾는 정류장 (노선 많은 순)') + '</div>';
-      var pickWhich = state.view && state.view.which;
-      sres.forEach(function (s) {
-        var sameAsOther = pickWhich === 'to' ? sameRefStop(trip.from, stopRef(s)) : (pickWhich === 'from' ? sameRefStop(trip.to, stopRef(s)) : false);
-        html += '<button type="button" class="res-row' + (sameAsOther ? ' is-same' : '') + '" data-pick-stop="' + esc(s.id) + '"' +
-          (sameAsOther ? ' aria-disabled="true"' : '') + '><span class="res-name">' + esc(s.name) + '</span>' +
-          '<span class="res-sub">' + (sameAsOther ? (pickWhich === 'to' ? '출발지와 같음' : '도착지와 같음') : esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선') + '</span></button>';
-      });
+      sres.forEach(function (s) { html += pickStopRowHtml(s, pickWhich); });
     }
     // 장소·가게 결과: 2글자 이상일 때만 검색(오프라인 사전 즉시 + /api/places는 280ms 디바운스)
     var places = [];
@@ -4196,13 +4241,12 @@ html.bigtext .pick-toast { font-size: 15px; }
     render();
   });
 
-  /* ── 하위 화면 상단 내비게이션([← 뒤로] [홈]) · 제목·로고 탭 → 홈 ── */
+  /* ── 하위 화면 상단 내비게이션([← 뒤로] 하나) · 제목·로고 탭 → 홈 ── */
   if (subNavEl) {
     subNavEl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null;
       if (!b) return;
       if (b.hasAttribute('data-back')) { goBack(); return; }
-      if (b.id === 'subHomeBtn') { goHomeClean(); return; }
     });
   }
   if (heroEl) {
