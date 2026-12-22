@@ -363,6 +363,10 @@ body.pick-sheet .panel > #nearBtn,
 body.pick-sheet .panel > #nearNotice,
 body.pick-sheet .panel > #homeMapToggle,
 body.pick-sheet .panel > #areaChips,
+body.pick-sheet .panel > #cleanQuickRow,
+body.pick-sheet .panel > #cleanMoreBtn,
+body.pick-sheet .panel > #cleanMorePanel,
+body.pick-sheet .panel > #cleanFoot,
 body.pick-sheet .panel > .foot { display: none !important; }
 body.pick-sheet #view { padding: 0 16px 16px; }
 body.pick-sheet .pick-sticky {
@@ -934,6 +938,248 @@ html.bigtext .is-kakao { font-size: 16px; }
   body.map-collapsed .trip-field { padding-right: 62px; }
   body.map-collapsed .trip-swap { right: 14px; }
 }
+
+/* ===== 첫 화면 다이어트 (2026-12-22 · bus-clean-home) =====
+   홈·권역의 기본 화면(clean-home)에서만 적용한다. 상세 화면(정류장·노선·검색 등)에서는
+   히어로는 컴팩트 헤더로, 검색창·권역 칩·목록·푸터는 기존 그대로 보인다. */
+.clean-quick { display: contents; }
+.clean-more { display: none; }
+.clean-foot { display: none; }
+
+/* 1) 슬림 히어로 — 제목 + 1줄 문구 + 큰 글씨 + 3D 클레이 버스 그림만 */
+body.clean-home #homeHero { min-height: 112px; margin: 10px 12px 0; }
+body.clean-home #homeHero .hero-inner { height: 112px; justify-content: center; }
+body.clean-home #homeHero .top {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0 14px 0 16px;
+  column-gap: 8px; row-gap: 2px; align-content: center;
+}
+body.clean-home #homeHero .brand-bus { display: none; }
+body.clean-home #homeHero .top h1 { grid-column: 1; grid-row: 1; font-size: 21px; line-height: 1.2; }
+body.clean-home #homeHero .top .bigtext-toggle { grid-column: 2; grid-row: 1; min-height: 32px; padding: 0 11px; font-size: 12px; }
+body.clean-home #homeHero .top .tagline {
+  grid-column: 1 / -1; grid-row: 2; max-width: none; margin: 0;
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+body.clean-home #homeHero .top .meta { display: none !important; }
+body.clean-home #homeHero .hero-row { display: none !important; }
+body.clean-home #homeHero .hero-art { height: 108px; }
+
+/* 2) 주인공: 출발/도착 C안 카드 + 잔 숨통 */
+body.clean-home #tripbar { margin: 10px 14px 8px; }
+
+/* 3) 보조 1줄: 📍 내 주변 정류장 · 🗺️ 지도 보기 50:50 */
+body.clean-home .clean-quick {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 14px 8px;
+}
+body.clean-home .clean-quick > button {
+  margin: 0 !important; width: 100%; min-height: 46px !important; padding: 0 8px !important;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 15px !important;
+  background: var(--surface) !important; color: var(--key) !important;
+  border: 1px solid rgba(31,95,67,.24) !important;
+  box-shadow: 0 2px 6px rgba(31,95,67,.05) !important;
+  font-size: 13.5px !important; font-weight: 800 !important; white-space: nowrap;
+}
+
+/* 4) 접이식 1줄: 정류장·노선 직접 찾기 ▾ */
+body.clean-home .clean-more {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: calc(100% - 28px); margin: 0 14px; min-height: 46px; padding: 0 16px;
+  border-radius: 15px; background: var(--fill); border: 1px solid var(--edge);
+  color: var(--quiet); font-size: 13.5px; font-weight: 700; text-align: left;
+}
+.clean-more .caret { font-size: 13px; opacity: .75; transition: transform 150ms; }
+.clean-more[aria-expanded="true"] { margin-bottom: 8px; }
+.clean-more[aria-expanded="true"] .caret { transform: rotate(180deg); }
+
+/* 접었을 때: 앱처럼 쓰기 배너·검색창·권역 칩·목록은 숨기고, 즐겨찾기가 있으면 아래에 작게 보여준다 */
+body.clean-home:not(.clean-more-open) #installBar { display: none !important; }
+body.clean-home:not(.clean-more-open) #cleanMorePanel { display: none; }
+body.clean-home:not(.clean-more-open) #view > *:not(.fav-block) { display: none !important; }
+body.clean-home:not(.clean-more-open) .panel > .foot { display: none; }
+body.clean-home:not(.clean-more-open) .clean-foot {
+  display: block; margin: auto 0 0; padding: 20px 16px 2px;
+  text-align: center; font-size: 11.5px; font-weight: 500;
+  color: var(--faint); letter-spacing: -0.01em;
+}
+body.clean-home:not(.clean-more-open) #view .fav-block { margin-top: 10px; }
+
+html.bigtext body.clean-home #homeHero .top h1 { font-size: 25px; }
+html.bigtext body.clean-home #homeHero .top .tagline { font-size: 15px; }
+html.bigtext body.clean-home .clean-quick > button { font-size: 16px !important; min-height: 50px !important; }
+html.bigtext body.clean-home .clean-more { font-size: 16px; min-height: 52px; }
+html.bigtext .clean-foot { font-size: 13.5px; }
+@media (max-width: 340px) {
+  body.clean-home #homeHero .top h1 { font-size: 20px; }
+  body.clean-home #homeHero .top .tagline { font-size: 12.5px; }
+  body.clean-home .clean-quick > button { font-size: 12.5px !important; padding: 0 4px !important; }
+}
+
+/* ===== 노선 타임라인 3단 분할 (2026-12-22 · bus-clean-timeline) ===== */
+.tl-summary {
+  margin: 2px 0 10px; padding: 12px 16px 13px;
+  border-radius: 18px; background: var(--key); color: #fff;
+  box-shadow: 0 2px 10px rgb(20 40 25 / .14), inset 0 0 0 1px rgb(255 255 255 / .14);
+}
+.tl-sum-row1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tl-route-no {
+  flex: none; display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: 999px; background: #fff; color: var(--key);
+  font-size: 13px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+}
+.tl-route-path {
+  flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;
+}
+.tl-hops { flex: none; font-size: 11.5px; font-weight: 700; color: #DCEBDD; white-space: nowrap; }
+.tl-sum-row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.tl-sum-times { font-size: 13px; font-weight: 700; color: #DCEBDD; white-space: nowrap; }
+.tl-sum-times b { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tl-sum-times .arr { margin: 0 6px; color: #A9C9B0; font-weight: 700; font-size: 14px; }
+.tl-sum-dur {
+  flex: none; padding: 3px 10px; border-radius: 999px;
+  background: rgb(255 255 255 / .16); color: #fff;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.tl-fold {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 42px; padding: 0 14px;
+  border-radius: 14px; background: var(--fill); border: 1px solid var(--edge);
+  color: var(--quiet); font-size: 13px; font-weight: 700; text-align: left;
+}
+.tl-fold .sub { font-size: 12px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+.tl-fold .caret { font-size: 13px; color: var(--quiet); opacity: .75; transition: transform 150ms; }
+.tl-fold[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.tl-fold-origin { margin: 0 0 8px; }
+.tl-fold-more { margin: 8px 0 0; }
+.tl-list { margin: 0 0 10px; padding: 4px 0; }
+.tl-list.tl-list-more { margin: 8px 0 0; }
+.tl-list-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px;
+  padding: 2px 14px; text-align: left;
+}
+.tl-list-row .tl-lord {
+  flex: none; width: 24px; font-size: 11.5px; font-weight: 700; color: var(--quiet); text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tl-list-row .tl-lname { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; }
+.tl-list-row .tl-ltime { flex: none; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.tl-card {
+  background: var(--surface); border: 1px solid var(--edge); border-radius: 20px;
+  padding: 10px; box-shadow: var(--card-shadow);
+}
+.tl-stop {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 9px 12px; border-radius: 16px;
+  background: var(--green-bg); border: 1px solid #C5DCC9;
+  color: var(--text);
+}
+.tl-badge {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 46px; height: 30px; padding: 0 10px; border-radius: 999px;
+  background: var(--key); color: #fff;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+}
+.tl-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tl-time { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.tl-time b { font-size: 20px; font-weight: 800; color: var(--key); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tl-time em { font-style: normal; margin-top: 3px; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+.tl-mid { position: relative; padding: 4px 0; }
+.tl-mid::before {
+  content: ""; position: absolute; left: 11px; top: -8px; bottom: -8px;
+  width: 2px; border-radius: 2px; background: #C9DFCD;
+}
+.tl-row {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: 30px; height: 30px; padding: 0 6px 0 0; text-align: left; color: var(--text);
+}
+.tl-dot { flex: none; width: 24px; display: flex; align-items: center; justify-content: center; }
+.tl-dot i {
+  display: block; width: 10px; height: 10px; border-radius: 50%;
+  background: #fff; border: 2px solid #6FA783; box-sizing: border-box;
+}
+.tl-row .tl-sname {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tl-row.major .tl-sname { font-weight: 800; }
+.tl-row .tl-stime {
+  flex: none; font-size: 13px; font-weight: 600; color: var(--quiet);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tl-note { margin: 8px 2px 0; text-align: center; font-size: 11.5px; color: var(--faint); }
+/* 전체 정류장 타임라인(노선 번호만 직접 열었을 때)도 같은 카드·점 스타일로 */
+.tl-full { padding: 4px 0; }
+.tl-full .stopline { gap: 10px; padding: 4px 14px; }
+.tl-full .stopline .ord {
+  width: 24px; height: 24px; background: #fff; border: 2px solid #6FA783; box-sizing: border-box;
+  font-size: 11px; color: var(--quiet);
+}
+.tl-full .stopline.cur .ord { background: var(--key); border-color: var(--key); color: var(--on-key); }
+.tl-full .stopline.from .ord { background: var(--green); border-color: var(--green); }
+.tl-full .stopline.to .ord { background: var(--amber); border-color: var(--amber); }
+.tl-full .stopline.cur, .tl-full .stopline.from { background: var(--green-bg); }
+.tl-full .stopline.to { background: var(--amber-bg); }
+html.bigtext .tl-summary { padding: 13px 16px 14px; }
+html.bigtext .tl-route-no { font-size: 15px; height: 30px; }
+html.bigtext .tl-route-path { font-size: 16.5px; }
+html.bigtext .tl-hops { font-size: 13.5px; }
+html.bigtext .tl-sum-times { font-size: 15px; }
+html.bigtext .tl-sum-times b { font-size: 22px; }
+html.bigtext .tl-sum-dur { font-size: 14.5px; }
+html.bigtext .tl-fold { min-height: 50px; font-size: 15px; }
+html.bigtext .tl-fold .sub { font-size: 13.5px; }
+html.bigtext .tl-stop { padding: 10px 12px; }
+html.bigtext .tl-badge { font-size: 14.5px; height: 34px; }
+html.bigtext .tl-name, html.bigtext .tl-time b { font-size: 23px; }
+html.bigtext .tl-time em { font-size: 12.5px; }
+html.bigtext .tl-row { min-height: 46px; height: auto; padding-top: 6px; padding-bottom: 6px; }
+html.bigtext .tl-row .tl-sname { font-size: 17.5px; }
+html.bigtext .tl-row .tl-stime { font-size: 14.5px; }
+html.bigtext .tl-list-row { min-height: 46px; }
+html.bigtext .tl-list-row .tl-lname { font-size: 16px; }
+html.bigtext .tl-list-row .tl-ltime { font-size: 13.5px; }
+html.bigtext .tl-note { font-size: 13.5px; }
+
+/* ===== 노선 타임라인 화면(출발지→도착지 구간으로 연 노선) ===== */
+body.route-timeline #installBar,
+body.route-timeline #cleanQuickRow,
+body.route-timeline #nearNotice,
+body.route-timeline #cleanMorePanel,
+body.route-timeline #cleanMoreBtn,
+body.route-timeline .panel > .foot,
+body.route-timeline .clean-foot { display: none !important; }
+body.route-timeline #homeHero.compact .brand-bus,
+body.route-timeline #homeHero.compact .tagline,
+body.route-timeline #homeHero.compact .meta { display: none; }
+body.route-timeline #homeHero.compact .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+body.route-timeline #homeHero.compact .top h1 { grid-column: auto; grid-row: auto; }
+body.route-timeline #homeHero.compact .top .bigtext-toggle { grid-column: auto; grid-row: auto; }
+
+/* ===== 출발지→도착지 선택 방어 (2026-12-22) ===== */
+.pick-from-badge {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  margin: 0 0 6px; padding: 4px 11px; border-radius: 999px;
+  background: var(--green-bg); border: 1px solid #C5DCC9; color: var(--green);
+  font-size: 13px; font-weight: 700; line-height: 1.35;
+}
+.pick-from-badge b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-toast {
+  margin: 0 0 8px; padding: 9px 12px; border-radius: 10px;
+  background: var(--amber-bg); color: var(--amber); border: 1px solid #E8D29A;
+  font-size: 13px; font-weight: 800;
+}
+.res-row.is-same { opacity: .5; }
+.res-row.is-same .res-sub { color: var(--amber); font-weight: 700; }
+.chip.is-same { opacity: .5; }
+html.bigtext .pick-from-badge { font-size: 15px; }
+html.bigtext .pick-toast { font-size: 15px; }
 </style>
 </head>
 <body class="map-collapsed">
@@ -947,7 +1193,7 @@ html.bigtext .is-kakao { font-size: 16px; }
           <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
           <h1>진안 버스</h1>
           <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
-          <p class="tagline" id="tagline">그래서 이 버스 맞아요? 여기서 확인하세요</p>
+          <p class="tagline" id="tagline">어디서 어디로 가시나요?</p>
           <p class="meta" id="metaLine">진안군 649개 정류장 · 완행·시외 통합</p>
         </header>
         <div class="hero-row">
@@ -975,18 +1221,25 @@ html.bigtext .is-kakao { font-size: 16px; }
       </button>
     </div>
 
-    <button id="homeMapToggle" class="map-toggle" type="button" aria-expanded="false" aria-controls="mapwrap">🗺️ 지도 보기</button>
-
-    <button id="nearBtn" class="primary" type="button">📍 내 주변 정류장 찾기</button>
+    <div class="clean-quick" id="cleanQuickRow">
+      <button id="nearBtn" class="primary" type="button">📍 내 주변 정류장</button>
+      <button id="homeMapToggle" class="map-toggle" type="button" aria-expanded="false" aria-controls="mapwrap">🗺️ 지도 보기</button>
+    </div>
     <div id="nearNotice" class="notice" hidden></div>
 
-    <div class="searchbox" id="globalSearchBox">
-      <input id="search" type="search" enterkeyhint="search" autocomplete="off"
-             placeholder="정류장·노선 검색 (예: 진안터미널, 진안10)" aria-label="정류장 또는 노선 검색">
-      <div id="searchResults" class="results" hidden></div>
-    </div>
+    <button type="button" class="clean-more" id="cleanMoreBtn" aria-expanded="false" aria-controls="cleanMorePanel">
+      <span class="clean-more-txt">정류장·노선 직접 찾기</span><span class="caret" aria-hidden="true">▾</span>
+    </button>
 
-    <div class="chips" id="areaChips" role="tablist" aria-label="권역 선택"></div>
+    <div class="clean-more-panel" id="cleanMorePanel">
+      <div class="searchbox" id="globalSearchBox">
+        <input id="search" type="search" enterkeyhint="search" autocomplete="off"
+               placeholder="정류장·노선 검색 (예: 진안터미널, 진안10)" aria-label="정류장 또는 노선 검색">
+        <div id="searchResults" class="results" hidden></div>
+      </div>
+
+      <div class="chips" id="areaChips" role="tablist" aria-label="권역 선택"></div>
+    </div>
 
     <main id="view" aria-live="polite"></main>
 
@@ -999,6 +1252,7 @@ html.bigtext .is-kakao { font-size: 16px; }
         홈페이지 <a href="https://haebollag.com" target="_blank" rel="noopener">haebollag.com</a> · 문의 <a href="mailto:haebollag@gmail.com">haebollag@gmail.com</a>
       </div>
     </footer>
+    <p class="clean-foot" id="cleanFoot">진안군 공식 시간표 · 공공데이터 기준</p>
   </aside>
 
   <div class="mapwrap" id="mapwrap">
@@ -1773,13 +2027,22 @@ html.bigtext .is-kakao { font-size: 16px; }
         weight: isSel ? 3 : 1.5,
         fillColor: isSel ? '#111214' : '#2F6FED', fillOpacity: isSel ? 1 : 0.55
       });
+      // 모바일 엄지 터치용 투명 히트 영역(반지름 17px) — 보이는 점 크기는 그대로 두고 클릭 영역만 넓힌다.
+      var hit = L.circleMarker([s.lat, s.lng], {
+        renderer: renderer, radius: 17, stroke: false, fill: true, fillColor: '#2F6FED', fillOpacity: 0
+      });
       if (!(opts && opts.noPopup)) {
-        cm.bindPopup('<b>' + esc(s.name) + '</b><br>' + esc(AREA_NAME[s.area] || '') + ' · ' +
-          s.routes.length + '개 노선<br><button type="button" class="popup-go" data-goto-stop="' + esc(s.id) + '">이 정류장 시간표 보기</button>');
+        var popHtml = '<b>' + esc(s.name) + '</b><br>' + esc(AREA_NAME[s.area] || '') + ' · ' +
+          s.routes.length + '개 노선<br><button type="button" class="popup-go" data-goto-stop="' + esc(s.id) + '">이 정류장 시간표 보기</button>';
+        cm.bindPopup(popHtml);
+        hit.bindPopup(popHtml);
       } else {
-        cm.on('click', function () { selectStop(s.id); });
+        var goStop = function () { selectStop(s.id); };
+        cm.on('click', goStop);
+        hit.on('click', goStop);
       }
       cm.addTo(baseLayer);
+      hit.addTo(baseLayer);
     });
   }
 
@@ -1974,9 +2237,16 @@ html.bigtext .is-kakao { font-size: 16px; }
         color: isFrom || isTo ? '#fff' : color, weight: weight,
         fillColor: fill, fillOpacity: (isFrom || isTo || cur || isFirst || isLast) ? 1 : 0.95
       });
-      cm.bindPopup('<b>' + (i + 1) + '. ' + esc(st.name) + '</b><br>' +
-        '<button type="button" class="popup-go" data-goto-stop="' + esc(st.id) + '">이 정류장 시간표 보기</button>');
+      var popHtml = '<b>' + (i + 1) + '. ' + esc(st.name) + '</b><br>' +
+        '<button type="button" class="popup-go" data-goto-stop="' + esc(st.id) + '">이 정류장 시간표 보기</button>';
+      cm.bindPopup(popHtml);
       cm.addTo(rLayer);
+      // 투명 터치 히트 영역(반지름 17px) — 노선 위 정류장 점도 엄지로 쉽게 누르게.
+      var hit = L.circleMarker([st.lat, st.lng], {
+        renderer: renderer, radius: 17, stroke: false, fill: true, fillColor: color, fillOpacity: 0
+      });
+      hit.bindPopup(popHtml);
+      hit.addTo(rLayer);
     });
     // 강조 핀: 출발·도착 / 기점·종점 / 현재 정류장
     var first = r.stops[0], last = r.stops[r.stops.length - 1];
@@ -2061,10 +2331,47 @@ html.bigtext .is-kakao { font-size: 16px; }
   var homeMapToggleBtn = document.getElementById('homeMapToggle');
   if (homeMapToggleBtn) homeMapToggleBtn.addEventListener('click', function () { toggleHomeMap(); });
 
+  /* ── 첫 화면 다이어트(clean home) 상태 ─────────────────────────────
+     홈·권역의 기본 화면에서만 히어로·출발/도착·보조 버튼만 남기고,
+     검색창·권역 칩·목록·앱처럼 쓰기 배너·자세한 푸터는 ‘정류장·노선 직접 찾기’를 펼치면 보인다. */
+  function isCleanHomeView() {
+    var v = state.view;
+    if (!v) return true;
+    if (v.type === 'area') return true;
+    if (v.type === 'home') return !trip.from && !trip.to;
+    return false;
+  }
+  function applyCleanHomeState() {
+    var clean = isCleanHomeView();
+    var open = clean && !!state.cleanMoreOpen;
+    document.body.classList.toggle('clean-home', clean);
+    document.body.classList.toggle('clean-more-open', open);
+    var btn = document.getElementById('cleanMoreBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var lbl = btn.querySelector('.clean-more-txt');
+      if (lbl) lbl.textContent = '정류장·노선 직접 찾기';
+    }
+  }
+  function toggleCleanMore() {
+    state.cleanMoreOpen = !state.cleanMoreOpen;
+    if (!state.cleanMoreOpen && state.view.type === 'area') {
+      state.area = 'all';
+      state.view = { type: 'home' };
+      renderChips();
+    }
+    if (state.view.type === 'home' || state.view.type === 'area') render();
+    else updateChrome();
+    var panel = document.getElementById('panel');
+    if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+  var cleanMoreBtn = document.getElementById('cleanMoreBtn');
+  if (cleanMoreBtn) cleanMoreBtn.addEventListener('click', toggleCleanMore);
+
   /* ── 상태 / 뷰 ────────────────────────── */
   // 첫 화면은 항상 전체·홈(진안읍 중심 줌 14). 권역은 상단 권역 칩으로 골라 본다.
   var initialState = { area: 'all', view: { type: 'home' } };
-  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false };
+  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false, cleanMoreOpen: false };
   var trip = { from: null, to: null };
   var viewEl = document.getElementById('view');
   var searchEl = document.getElementById('search');
@@ -2086,14 +2393,55 @@ html.bigtext .is-kakao { font-size: 16px; }
     else state.view = { type: 'home' };
     render();
   }
+
+  /* ── 출발지 선택 → 도착지 자동 동일 입력 방지 (2026-12-22) ─────────────
+     ① 출발지 선택 직후 도착지 선택 화면으로 넘어갈 때 350ms 터치 잠금
+        — 더블탭·겹침 터치가 바로 다음 목록을 누르지 못하게 한다.
+     ② 도착지 후보 중 출발지와 같은 정류장은 고를 수 없다(반대도 동일). */
+  var PICK_LOCK_MS = 350;
+  var pickLockTimer = null;
+  function pickLocked() { return pickLockTimer !== null; }
+  if (window.JinanBus) { window.JinanBus.pickLockMs = PICK_LOCK_MS; window.JinanBus.pickLocked = pickLocked; }
+  function setPickLock(ms) {
+    if (pickLockTimer) clearTimeout(pickLockTimer);
+    pickLockTimer = setTimeout(function () {
+      pickLockTimer = null;
+      var rows = document.querySelectorAll('#pickResults .res-row.is-same, #pickSuggest .chip.is-same');
+      // 잠금 해제 시 흐림 표시는 그대로 두되(같은 정류장이라 여전히 선택 불가), 클릭이 가능해졌음을 알린다.
+      for (var i = 0; i < rows.length; i++) rows[i].removeAttribute('data-locked');
+    }, ms || PICK_LOCK_MS);
+  }
+  function clearPickLock() {
+    if (pickLockTimer) { clearTimeout(pickLockTimer); pickLockTimer = null; }
+  }
+  function sameRefStop(a, b) {
+    return !!(a && b && a.type === 'stop' && b.type === 'stop' && a.id === b.id);
+  }
+  function showPickToast(msg) {
+    var el = document.getElementById('pickToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    if (showPickToast._t) clearTimeout(showPickToast._t);
+    showPickToast._t = setTimeout(function () { el.hidden = true; }, 2600);
+  }
   function chooseRef(which, ref) {
     if (!ref) return;
+    // ② 같은 정류장을 출발지·도착지로 중복 선택하면 안내하고 선택 화면에 머문다.
+    var other = which === 'from' ? trip.to : trip.from;
+    if (sameRefStop(other, ref)) {
+      showPickToast(which === 'to' ? '출발지와 다른 정류장을 골라주세요' : '도착지와 다른 정류장을 골라주세요');
+      return;
+    }
     trip[which] = ref;
     if (which === 'from' && !trip.to) {
       state.view = { type: 'pick', which: 'to' };
+      // ① 도착지 선택 화면으로 전환되며 350ms 터치 잠금
+      setPickLock(PICK_LOCK_MS);
       render();
       return;
     }
+    clearPickLock();
     returnHome();
   }
 
@@ -2118,6 +2466,8 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (!picking) cancelPlaceApi();
     syncPickSheet();
     applyHomeMapState();
+    applyCleanHomeState();
+    document.body.classList.toggle('route-timeline', v === 'route' && !!(state.view && state.view.toRef));
     // 히어로 배너는 홈·권역 화면에서 일러스트와 인사 줄까지, 상세 화면에서는 컴팩트 헤더만 보여준다.
     if (heroEl) heroEl.classList.toggle('compact', !(v === 'home' || v === 'area'));
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
@@ -2218,6 +2568,7 @@ html.bigtext .is-kakao { font-size: 16px; }
 
   function render() {
     var v = state.view;
+    if (v.type !== 'pick') clearPickLock();
     updateChrome();
     if (v.type === 'pick') return renderPick(v.which);
     if (v.type === 'stop') return renderStop(v.id);
@@ -2241,6 +2592,10 @@ html.bigtext .is-kakao { font-size: 16px; }
     html += '<div class="pick-top"><button type="button" class="back pick-back" data-back aria-label="뒤로 가기">← <span class="pick-back-txt">뒤로</span></button>' +
       '<h2 class="vhead pick-title">' + esc(title) + '</h2></div>';
     html += '<p class="vsub">' + esc(sub) + '</p>';
+    // 도착지 선택 화면 상단에 ‘출발: {이름}’ 확인 배지 — 지금 단계가 헷갈리지 않게 또렷이 보여 준다.
+    if (which === 'to' && trip.from) html += '<div class="pick-from-badge" id="pickFromBadge">출발: <b>' + esc(trip.from.name) + '</b></div>';
+    if (which === 'from' && trip.to) html += '<div class="pick-from-badge" id="pickToBadge">도착: <b>' + esc(trip.to.name) + '</b></div>';
+    html += '<div class="pick-toast" id="pickToast" role="alert" hidden></div>';
     // 검색 입력창을 <form>으로 감싸 iOS 키보드의 파란 🔍(검색) 버튼/Enter로 submit되게 한다.
     html += '<form id="pickForm" class="searchbox pickbox pick-form" role="search" autocomplete="off" novalidate>' +
       '<div class="pick-input-row">' +
@@ -2251,7 +2606,9 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (cur) html += '<div class="df-active">선택됨: ' + esc(cur.name) + (cur.type === 'area' ? ' (권역)' : '') + '<button type="button" data-pick-clear>선택 해제</button></div>';
     html += '<div class="section-title">빠른 선택</div><div class="chips inview">';
     QUICK_PICKS.forEach(function (q, i) {
-      html += '<button type="button" class="chip' + (cur && cur.type === q.ref.type && cur.id === q.ref.id ? ' on' : '') + '" data-quick="' + i + '">' + esc(q.name) + '</button>';
+      var sameQuick = which === 'from' ? sameRefStop(trip.to, q.ref) : sameRefStop(trip.from, q.ref);
+      html += '<button type="button" class="chip' + (cur && cur.type === q.ref.type && cur.id === q.ref.id ? ' on' : '') + (sameQuick ? ' is-same' : '') + '"' +
+        (sameQuick ? ' aria-disabled="true"' : '') + ' data-quick="' + i + '">' + esc(q.name) + '</button>';
     });
     html += '</div><div class="section-title">권역으로 고르기</div><div class="chips inview">';
     DATA.meta.areas.forEach(function (a) {
@@ -2463,9 +2820,12 @@ html.bigtext .is-kakao { font-size: 16px; }
     }
     if (sres.length) {
       html += '<div class="res-group">' + (nq ? '정류장' : '자주 찾는 정류장 (노선 많은 순)') + '</div>';
+      var pickWhich = state.view && state.view.which;
       sres.forEach(function (s) {
-        html += '<button type="button" class="res-row" data-pick-stop="' + esc(s.id) + '"><span class="res-name">' + esc(s.name) + '</span>' +
-          '<span class="res-sub">' + esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선</span></button>';
+        var sameAsOther = pickWhich === 'to' ? sameRefStop(trip.from, stopRef(s)) : (pickWhich === 'from' ? sameRefStop(trip.to, stopRef(s)) : false);
+        html += '<button type="button" class="res-row' + (sameAsOther ? ' is-same' : '') + '" data-pick-stop="' + esc(s.id) + '"' +
+          (sameAsOther ? ' aria-disabled="true"' : '') + '><span class="res-name">' + esc(s.name) + '</span>' +
+          '<span class="res-sub">' + (sameAsOther ? (pickWhich === 'to' ? '출발지와 같음' : '도착지와 같음') : esc(AREA_NAME[s.area] || '') + ' · ' + s.routes.length + '개 노선') + '</span></button>';
       });
     }
     // 장소·가게 결과: 2글자 이상일 때만 검색(오프라인 사전 즉시 + /api/places는 280ms 디바운스)
@@ -2765,7 +3125,8 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (hasLeaflet) { clearBase(); addStopDots(stops, { noPopup: true }); map.setView(HOME_VIEW_CENTER, HOME_VIEW_ZOOM); }
     var top = stops.slice().sort(function (a, b) { return b.routes.length - a.routes.length || a.name.localeCompare(b.name); }).slice(0, 20);
     var html = '';
-    html += renderFavListHtml();
+    var favHtml = renderFavListHtml();
+    if (favHtml) html += '<div class="fav-block">' + favHtml + '</div>';
     if (trip.from || trip.to) {
       html += '<div class="notice" style="margin:0 0 10px">' + (trip.from ? '<b>출발</b> ' + esc(trip.from.name) : '<b>도착</b> ' + esc(trip.to.name)) + ' 선택됨 — ' + (trip.from ? '이제 <b>도착지</b>를 골라주세요.' : '이제 <b>출발지</b>를 골라주세요.') + '</div>';
     }
@@ -3151,18 +3512,124 @@ html.bigtext .is-kakao { font-size: 16px; }
     }
   }
 
+  function timelineDurText(aMin, bMin) {
+    if (aMin == null || bMin == null || bMin < aMin) return '';
+    var diff = bMin - aMin;
+    if (diff >= 60) {
+      var h = Math.floor(diff / 60), m = diff % 60;
+      return '약 ' + h + '시간' + (m ? ' ' + m + '분' : '');
+    }
+    return '약 ' + diff + '분';
+  }
+  // 대표 경유지·면사무소·터미널·역은 타임라인에서 굵게 표시한다.
+  function timelineMajorFn(r, fromIdx, toIdx) {
+    var viaNames = String(representativeVia(r, fromIdx, toIdx) || '').replace(/경유\s*$/, '')
+      .split('·').map(function (v) { return v.trim(); }).filter(Boolean);
+    return function (n) {
+      if (/면사무소|읍사무소|행정복지센터|터미널|역$/.test(n)) return true;
+      for (var i = 0; i < viaNames.length; i++) {
+        var v = viaNames[i];
+        if (v && (n === v || n.indexOf(v) >= 0)) return true;
+      }
+      return false;
+    };
+  }
+
   function renderRoute(id, curStopId, fromRef, toRef) {
     var r = routeById.get(id);
     if (!r) return;
     var mt = routeMatch(r, fromRef, toRef);
-    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
-    html += '<header class="signboard sign-route" data-signboard>' +
-      '<span class="sign-kind">노선</span>' +
-      '<h2 class="vhead">' + esc(r.no) + '</h2>' +
-      '<p class="vsub"><b>' + esc(r.start) + '</b><span class="sign-arrow" aria-hidden="true">→</span><b>' + esc(r.end) + '</b></p>' +
-      '</header>';
-    if (isJinanEupRoute(r)) html += marketHintHtml(true);
     var rDeps = routeDepartureMins(r);
+    var curStop = curStopId ? stopById.get(curStopId) : null;
+    // 묶인 정류장이면 묶음 안의 어느 원본 TAGO ID든 현재 정류장으로 강조한다.
+    // (다른 동네 동명이인 정류장은 이름이 같아도 강조하지 않는다)
+    function isCurStop(st) {
+      if (!curStop) return false;
+      var g = stopById.get(st.id);
+      if (!g) return st.id === curStopId || st.name === curStop.name;
+      return g.id === curStop.id;
+    }
+    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
+
+    /* ── 출발지→도착지 구간으로 노선을 연 경우: 타임라인 3단 분할 ──
+       요약 배지 → (이전 정류장 접힘) → 내 구간 타임라인 카드 → (이후 정류장 접힘) */
+    if (mt) {
+      var fromSt = r.stops[mt.fromIdx], toSt = r.stops[mt.toIdx];
+      var fromMin = passMinutes(r, mt.fromIdx), toMin = passMinutes(r, mt.toIdx);
+      var fromName = (fromRef && fromRef.name) || fromSt.name;
+      var toName = (toRef && toRef.name) || toSt.name;
+      var durTxt = timelineDurText(fromMin, toMin);
+      if (isJinanEupRoute(r)) html += marketHintHtml(true);
+
+      html += '<section class="tl-summary" role="group" aria-label="노선 요약">' +
+        '<div class="tl-sum-row1"><span class="tl-route-no">' + esc(r.no) + '</span>' +
+        '<span class="tl-route-path">' + esc(fromName) + ' → ' + esc(toName) + '</span>' +
+        '<span class="tl-hops">' + mt.hops + '정거장</span></div>';
+      if (fromMin != null && toMin != null) {
+        html += '<div class="tl-sum-row2"><span class="tl-sum-times"><b>' + esc(fmtHM(fromMin)) + '</b> 출발' +
+          '<span class="arr" aria-hidden="true">→</span><b>' + esc(fmtHM(toMin)) + '</b> 도착</span>' +
+          (durTxt ? '<span class="tl-sum-dur">' + esc(durTxt) + '</span>' : '') + '</div>';
+      }
+      html += '</section>';
+
+      function foldListRow(st, i) {
+        var passMin = passMinutes(r, i);
+        return '<button type="button" class="tl-list-row" data-stop="' + esc(st.id) + '" data-from-route="' + esc(r.id) + '">' +
+          '<span class="tl-lord">' + (i + 1) + '</span><span class="tl-lname">' + esc(st.name) + '</span>' +
+          (passMin != null ? '<span class="tl-ltime">약 ' + esc(fmtHM(passMin)) + ' 통과 예상</span>' : '') + '</button>';
+      }
+
+      var prevCount = mt.fromIdx, afterCount = r.stops.length - 1 - mt.toIdx;
+      if (prevCount > 0) {
+        html += '<button type="button" class="tl-fold tl-fold-origin" data-tl-fold="prev" aria-expanded="false" aria-controls="tlPrevList"' +
+          ' data-label-open="이전 ' + prevCount + '개 정류장 보기" data-label-close="이전 ' + prevCount + '개 정류장 접기">' +
+          '<span class="tl-fold-label">이전 ' + prevCount + '개 정류장 보기</span><span class="caret" aria-hidden="true">▾</span></button>' +
+          '<div class="card tl-list" id="tlPrevList" hidden>';
+        for (var pi = 0; pi < mt.fromIdx; pi++) html += foldListRow(r.stops[pi], pi);
+        html += '</div>';
+      } else {
+        html += '<div class="tl-fold tl-fold-origin"><span>이전 정류장 없음</span><span class="sub">기점 출발</span></div>';
+      }
+
+      html += '<div class="tl-card" id="tlCard">';
+      html += '<button type="button" class="tl-stop tl-from" data-stop="' + esc(fromSt.id) + '" data-from-route="' + esc(r.id) + '">' +
+        '<span class="tl-badge">출발</span><span class="tl-name">' + esc(fromSt.name) + '</span>' +
+        '<span class="tl-time">' + (fromMin != null ? '<b>' + esc(fmtHM(fromMin)) + '</b><em>통과 예상</em>' : '') + '</span></button>';
+      html += '<div class="tl-mid">';
+      var isMajor = timelineMajorFn(r, mt.fromIdx, mt.toIdx);
+      for (var mi = mt.fromIdx + 1; mi < mt.toIdx; mi++) {
+        var ms = r.stops[mi], mp = passMinutes(r, mi);
+        html += '<button type="button" class="tl-row' + (isMajor(ms.name) ? ' major' : '') + '" data-stop="' + esc(ms.id) + '" data-from-route="' + esc(r.id) + '">' +
+          '<span class="tl-dot" aria-hidden="true"><i></i></span><span class="tl-sname">' + esc(ms.name) + '</span>' +
+          '<span class="tl-stime">' + (mp != null ? esc(fmtHM(mp)) : '') + '</span></button>';
+      }
+      html += '</div>';
+      html += '<button type="button" class="tl-stop tl-to" data-stop="' + esc(toSt.id) + '" data-from-route="' + esc(r.id) + '">' +
+        '<span class="tl-badge">도착</span><span class="tl-name">' + esc(toSt.name) + '</span>' +
+        '<span class="tl-time">' + (toMin != null ? '<b>' + esc(fmtHM(toMin)) + '</b><em>통과 예상</em>' : '') + '</span></button>';
+      html += '</div>';
+
+      if (afterCount > 0) {
+        html += '<button type="button" class="tl-fold tl-fold-more" data-tl-fold="after" aria-expanded="false" aria-controls="tlAfterList"' +
+          ' data-label-open="이후 ' + afterCount + '개 정류장 보기" data-label-close="이후 ' + afterCount + '개 정류장 접기">' +
+          '<span class="tl-fold-label">이후 ' + afterCount + '개 정류장 보기</span><span class="caret" aria-hidden="true">▾</span></button>' +
+          '<div class="card tl-list tl-list-more" id="tlAfterList" hidden>';
+        for (var ai = mt.toIdx + 1; ai < r.stops.length; ai++) html += foldListRow(r.stops[ai], ai);
+        html += '</div>';
+      } else {
+        html += '<div class="tl-fold tl-fold-more"><span>이후 정류장 없음</span><span class="sub">종점 도착</span></div>';
+      }
+      html += '<p class="tl-note">예상 통과 시각 · 실제 운행과 다를 수 있어요</p>';
+    } else {
+      /* ── 노선 번호만 직접 연 경우: 기존 전체 정류장 타임라인을 같은 스타일로 ── */
+      html += '<header class="signboard sign-route" data-signboard>' +
+        '<span class="sign-kind">노선</span>' +
+        '<h2 class="vhead">' + esc(r.no) + '</h2>' +
+        '<p class="vsub"><b>' + esc(r.start) + '</b><span class="sign-arrow" aria-hidden="true">→</span><b>' + esc(r.end) + '</b></p>' +
+        '</header>';
+      if (isJinanEupRoute(r)) html += marketHintHtml(true);
+    }
+
     html += '<div class="route-meta">' +
       '<span class="pill">' + esc(r.type || '버스') + '</span>' + kindBadgeHtml(r) +
       '<span class="pill">' + esc(fmtHM(rDeps.length ? rDeps[0] : parseTime(r.startTime))) + ' 기점 출발</span>' +
@@ -3170,9 +3637,6 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (r.viaText) html += '<p class="vsub">' + esc(r.viaText) + ' 경유</p>';
     if (rDeps.length > 1) {
       html += '<div class="dep-list"><b>운행 시각 ' + rDeps.length + '회</b> ' + rDeps.map(function (m) { return '<span class="dep-chip">' + fmtHM(m) + '</span>'; }).join(' ') + '</div>';
-    }
-    if (mt) {
-      html += '<div class="tripnote">출발 <b>' + esc(fromRef.name) + '</b> → 도착 <b>' + esc(toRef.name) + '</b> · ' + mt.hops + '정거장 이동</div>';
     }
     if (curStopId) {
       var cs = stopById.get(curStopId);
@@ -3183,26 +3647,18 @@ html.bigtext .is-kakao { font-size: 16px; }
       html += '<div class="maplinks">' +
         '<a href="https://map.kakao.com/link/to/' + encodeURIComponent(first.name) + ',' + first.lat + ',' + first.lng + '" target="_blank" rel="noopener">카카오맵에서 보기</a></div>';
     }
-    var curStop = curStopId ? stopById.get(curStopId) : null;
-    // 묶인 정류장이면 묶음 안의 어느 원본 TAGO ID든 현재 정류장으로 강조한다.
-    // (다른 동네 동명이인 정류장은 이름이 같아도 강조하지 않는다)
-    function isCurStop(st) {
-      if (!curStop) return false;
-      var g = stopById.get(st.id);
-      if (!g) return st.id === curStopId || st.name === curStop.name;
-      return g.id === curStop.id;
+
+    if (!mt) {
+      html += '<div class="section-title">정류장 순서 (' + r.stops.length + ')</div><div class="card tl-full">';
+      r.stops.forEach(function (st, i) {
+        var cls = 'stopline' + (isCurStop(st) ? ' cur' : '') + (i === r.stops.length - 1 ? ' end' : '');
+        var passMin = passMinutes(r, i);
+        html += '<button type="button" class="' + cls + '" data-stop="' + esc(st.id) + '" data-from-route="' + esc(r.id) + '">' +
+          '<span class="ord">' + (i + 1) + '</span><span class="sname">' + esc(st.name) + '</span>' +
+          (passMin != null ? '<span class="stime">' + esc(passEstText(passMin)) + '</span>' : '') + '</button>';
+      });
+      html += '</div>';
     }
-    html += '<div class="section-title">정류장 순서 (' + r.stops.length + ')</div><div class="card">';
-    r.stops.forEach(function (st, i) {
-      var isFrom = !!(mt && i === mt.fromIdx), isTo = !!(mt && i === mt.toIdx);
-      var cls = 'stopline' + (isCurStop(st) ? ' cur' : '') + (isFrom ? ' from' : '') + (isTo ? ' to' : '') + (i === r.stops.length - 1 ? ' end' : '');
-      var badge = (isFrom ? '<span class="stop-badge from">출발</span>' : '') + (isTo ? '<span class="stop-badge to">도착</span>' : '');
-      var passMin = passMinutes(r, i);
-      html += '<button type="button" class="' + cls + '" data-stop="' + esc(st.id) + '" data-from-route="' + esc(r.id) + '">' +
-        '<span class="ord">' + (i + 1) + '</span><span class="sname">' + esc(st.name) + badge + '</span>' +
-        (passMin != null ? '<span class="stime">' + esc(passEstText(passMin)) + '</span>' : '') + '</button>';
-    });
-    html += '</div>';
     html += '<p class="hint">각 정류장의 ‘약 HH:MM 통과 예상’은 기점 출발 시각(0분)과 정류장 좌표 간 직선거리에 도로 굴곡 계수 1.38·평균 시속 33km/h·정류장당 정차 25초를 적용해 계산한 <b>예상</b> 시각이에요. 실제 운행은 교통 상황에 따라 달라질 수 있어요.</p>';
     viewEl.innerHTML = html;
     if (hasLeaflet) drawRoute(r, curStopId, fromRef, toRef);
@@ -3255,6 +3711,8 @@ html.bigtext .is-kakao { font-size: 16px; }
       if (!pt) return;
       if (pt.hasAttribute('data-back')) { goBack(); return; }
       if (pt.hasAttribute('data-pick-clear')) { trip[v.which] = null; render(); return; }
+      // ① 출발지 선택 직후 350ms 터치 잠금 중에는 목록 클릭을 무시한다(겹침·더블탭 방지).
+      if (pickLocked()) return;
       if (pt.hasAttribute('data-quick')) { var qi = parseInt(pt.getAttribute('data-quick'), 10); if (QUICK_PICKS[qi]) chooseRef(v.which, QUICK_PICKS[qi].ref); return; }
       var psid = pt.getAttribute('data-pick-stop');
       if (psid) { var ps = stopById.get(psid); if (ps) chooseRef(v.which, stopRef(ps)); return; }
@@ -3275,6 +3733,18 @@ html.bigtext .is-kakao { font-size: 16px; }
       }
     }
     if (e.target.closest('#destFilterInput') || e.target.closest('#destFilterResults')) return;
+    // 노선 타임라인: 이전/이후 정류장 접힘·펼침 토글
+    var tfold = e.target.closest('[data-tl-fold]');
+    if (tfold) {
+      var fkind = tfold.getAttribute('data-tl-fold');
+      var flist = document.getElementById(fkind === 'prev' ? 'tlPrevList' : 'tlAfterList');
+      var fopen = tfold.getAttribute('aria-expanded') === 'true';
+      tfold.setAttribute('aria-expanded', fopen ? 'false' : 'true');
+      if (flist) flist.hidden = fopen;
+      var flbl = tfold.querySelector('.tl-fold-label');
+      if (flbl) flbl.textContent = fopen ? (tfold.getAttribute('data-label-open') || '') : (tfold.getAttribute('data-label-close') || '');
+      return;
+    }
     var t = e.target.closest('[data-back],[data-stop],[data-route],[data-from-route],[data-trip-route],[data-xfer-route],[data-trip-clear]');
     if (!t) return;
     if (t.hasAttribute('data-back')) { goBack(); return; }
