@@ -284,38 +284,38 @@ html.bigtext #nearBtn.primary { min-height: 48px; padding: 0 16px; font-size: 16
   position: relative;
 }
 .trip-field {
-  flex: none; width: 100%; min-width: 0; min-height: 100px;
-  padding: 12px 72px 12px 14px;
-  display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px;
-  border-radius: 20px;
-  border: 2px solid var(--key);
+  flex: none; width: 100%; min-width: 0; min-height: 62px;
+  padding: 10px 58px 10px 12px;
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px;
+  border-radius: 15px;
+  border: 1px solid rgba(31,95,67,.28);
   background: var(--surface); color: var(--text);
-  box-shadow: 0 14px 26px -18px rgb(30 86 49 / .62), 0 2px 8px rgb(30 42 31 / .07);
+  box-shadow: 0 2px 6px rgba(31,95,67,.05);
   text-align: left; transition: transform 120ms ease-out;
 }
 .trip-field:active { transform: scale(.98); }
 .trip-field .tf-label {
   flex: none;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 58px; height: 58px; border-radius: 16px;
+  width: auto; min-width: 46px; height: 34px; padding: 0 10px; border-radius: 999px;
   background: var(--key); color: var(--on-key);
-  font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+  font-size: 13px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
 }
 .trip-field .tf-val {
   flex: 1 1 auto; min-width: 0; max-width: 100%;
-  font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em;
+  font-size: 16.5px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.trip-field:not(.set) .tf-val { color: var(--quiet); font-weight: 800; }
+.trip-field:not(.set) .tf-val { color: var(--quiet); font-weight: 700; }
 .trip-swap {
-  position: absolute; right: 14px; top: 50%;
+  position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%);
-  width: 52px; height: 52px; min-height: 0;
+  width: 38px; height: 38px; min-height: 0;
   z-index: 3;
   border-radius: 50%;
   background: var(--surface); color: var(--key);
-  border: 2px solid var(--key); font-size: 22px; font-weight: 700;
-  box-shadow: 0 0 0 4px var(--ground), 0 6px 14px -6px rgb(30 86 49 / .5);
+  border: 1.5px solid var(--key); font-size: 17px; font-weight: 700;
+  box-shadow: 0 0 0 4px var(--ground), 0 4px 10px -6px rgb(30 86 49 / .45);
   display: flex; align-items: center; justify-content: center;
   transition: transform 120ms ease-out;
 }
@@ -789,10 +789,10 @@ html.bigtext .res-row { font-size: 17px; min-height: 54px; }
 html.bigtext .res-row .res-sub { font-size: 14px; }
 html.bigtext .primary { font-size: 18px; min-height: 54px; }
 html.bigtext .chip { font-size: 16.5px; min-height: 46px; padding: 0 16px; }
-html.bigtext .trip-field { min-height: 112px; }
-html.bigtext .trip-field .tf-label { font-size: 20px; }
-html.bigtext .trip-field .tf-val { font-size: 28px; }
-html.bigtext .trip-swap { width: 56px; height: 56px; min-height: 0; font-size: 24px; }
+html.bigtext .trip-field { min-height: 72px; }
+html.bigtext .trip-field .tf-label { height: 38px; font-size: 15px; }
+html.bigtext .trip-field .tf-val { font-size: 19px; }
+html.bigtext .trip-swap { width: 42px; height: 42px; min-height: 0; font-size: 19px; }
 html.bigtext .trip-pts { font-size: 21px; }
 html.bigtext .trip-clear, html.bigtext .df-active button { font-size: 14.5px; min-height: 46px; }
 html.bigtext .df-active, html.bigtext .tripnote, html.bigtext .notice { font-size: 15.5px; }
@@ -920,17 +920,19 @@ html.bigtext .is-kakao { font-size: 16px; }
 
 /* ── 초소형 화면(≤340px): 출발/도착 카드 문구가 말줄임 없이 한 줄에 들어오도록 ── */
 @media (max-width: 340px) {
-  .trip-field { padding: 12px 66px 12px 12px; gap: 10px; }
-  .trip-field .tf-label { width: 52px; height: 52px; border-radius: 14px; font-size: 16px; }
-  .trip-field .tf-val { font-size: 21px; }
-  .trip-swap { right: 10px; width: 46px; height: 46px; font-size: 20px; }
-  html.bigtext .trip-field .tf-val { font-size: 23px; }
+  .trip-field { padding: 10px 54px 10px 12px; gap: 10px; }
+  .trip-field .tf-label { min-width: 44px; height: 32px; padding: 0 9px; font-size: 12.5px; }
+  .trip-field .tf-val { font-size: 16px; }
+  .trip-swap { right: 8px; width: 36px; height: 36px; font-size: 16px; }
+  html.bigtext .trip-field .tf-label { height: 36px; font-size: 14px; }
+  html.bigtext .trip-field .tf-val { font-size: 18px; }
+  html.bigtext .trip-swap { width: 40px; height: 40px; font-size: 18px; }
 }
 /* ── 데스크톱(지도 접힘 · 패널 최대 760px): 출발/도착 카드는 다른 첫 화면 요소와 같은 폭을 유지하고
       글씨 왼쪽 · 교환 버튼 오른쪽 정렬만 그대로 지킨다 ── */
 @media (min-width: 861px) {
-  body.map-collapsed .trip-field { padding-right: 84px; }
-  body.map-collapsed .trip-swap { right: 20px; }
+  body.map-collapsed .trip-field { padding-right: 62px; }
+  body.map-collapsed .trip-swap { right: 14px; }
 }
 </style>
 </head>
