@@ -324,6 +324,29 @@ html.bigtext #nearBtn.primary { min-height: 48px; padding: 0 16px; font-size: 16
 .trip-pts { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
 .trip-pts .arr { color: var(--quiet); font-weight: 600; margin: 0 4px; }
 .trip-clear { margin-left: auto; min-height: 44px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+/* 출발·도착 카드 바깥 개별 해제(×) + 전체 초기화 — 선택된 칸에만 ×를 보여 주고, 하나라도 차 있으면 전체 초기화 */
+.trip-row { position: relative; display: flex; align-items: stretch; width: 100%; min-width: 0; }
+.trip-x {
+  position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: var(--fill); color: var(--quiet);
+  border: 1px solid var(--edge); font-size: 20px; font-weight: 700; line-height: 1;
+  z-index: 4; transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.trip-x:active { transform: translateY(-50%) scale(.92); background: var(--fill-2); }
+.trip-row.has-x .trip-field { padding-right: 100px; }
+.trip-actions { display: flex; justify-content: flex-end; margin: -6px 14px 10px; }
+.trip-reset {
+  min-height: 40px; padding: 0 14px; border-radius: 999px;
+  background: var(--fill); color: var(--quiet); border: 1px solid var(--edge);
+  font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.trip-reset:active { transform: scale(.97); background: var(--fill-2); }
+html.bigtext .trip-x { width: 44px; height: 44px; font-size: 22px; }
+html.bigtext .trip-row.has-x .trip-field { padding-right: 106px; }
+html.bigtext .trip-reset { min-height: 46px; font-size: 14.5px; }
 .tripnote { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700; }
 .pickbox { margin: 0 0 10px; }
 .chips.inview { padding: 0 0 10px; margin: 0; }
@@ -359,6 +382,7 @@ body.pick-sheet .panel > .install-bar,
 body.pick-sheet .panel > .market-hint,
 body.pick-sheet .panel > #globalSearchBox,
 body.pick-sheet .panel > .tripbar,
+body.pick-sheet .panel > #tripActions,
 body.pick-sheet .panel > #nearBtn,
 body.pick-sheet .panel > #nearNotice,
 body.pick-sheet .panel > #homeMapToggle,
@@ -382,6 +406,42 @@ body.pick-sheet .searchbox .pick-input-row input { min-height: 48px; font-size: 
 body.pick-sheet .pick-submit { min-height: 48px; }
 body.pick-sheet #pickSuggest .section-title { margin-top: 10px; }
 html.bigtext body.pick-sheet .searchbox .pick-input-row input { font-size: 18px; min-height: 52px; }
+/* 선택 화면 방법 전환 탭 [검색으로 찾기 | 지도에서 찍기] — 모바일(≤900px) 검색 시트에서만 보인다 */
+.pick-tabs { display: none; }
+.pick-map-hint { display: none; margin: 8px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--quiet); }
+@media (max-width: 900px) {
+  body.pick-sheet .pick-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    margin: 8px 0 8px; padding: 4px; border-radius: 14px; background: var(--fill-2);
+  }
+  body.pick-sheet .pick-tab {
+    min-height: 44px; padding: 0 8px; border-radius: 10px;
+    background: transparent; color: var(--quiet);
+    font-size: 14px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  body.pick-sheet .pick-tab.on { background: var(--key); color: var(--on-key); box-shadow: 0 3px 8px -5px rgb(30 86 49 / .55); }
+  html.bigtext body.pick-sheet .pick-tab { font-size: 16px; min-height: 48px; }
+
+  /* 지도에서 찍기 모드 — sticky(뒤로·제목·탭·배지·토스트·한 줄 안내)만 남기고 지도를 남은 화면 전체에 크게 보여 준다 */
+  body.pick-sheet.pick-map-mode .panel { background: transparent; pointer-events: none; }
+  body.pick-sheet.pick-map-mode #view { padding: 0; }
+  body.pick-sheet.pick-map-mode .pick-sticky {
+    pointer-events: auto; margin: 0; padding: calc(6px + env(safe-area-inset-top)) 16px 10px;
+    box-shadow: 0 1px 0 rgb(0 0 0 / .06), 0 10px 16px -14px rgb(0 0 0 / .45);
+  }
+  body.pick-sheet.pick-map-mode #pickForm,
+  body.pick-sheet.pick-map-mode #pickSuggest,
+  body.pick-sheet.pick-map-mode #pickResTitle,
+  body.pick-sheet.pick-map-mode #pickResults { display: none !important; }
+  body.pick-sheet.pick-map-mode .pick-map-hint { display: block; }
+  body.pick-sheet.pick-map-mode .mapwrap {
+    visibility: visible; display: block;
+    position: fixed; left: 0; right: 0; bottom: 0; top: var(--pick-map-top, 0px);
+    width: auto; height: auto; min-height: 0; z-index: 2400;
+  }
+  body.pick-sheet.pick-map-mode .map-expand-btn { display: none; }
+}
 .df-active { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 700; }
 .df-active button { margin-left: auto; flex: none; min-height: 44px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; }
 
@@ -928,6 +988,8 @@ html.bigtext .is-kakao { font-size: 16px; }
   .trip-field .tf-label { min-width: 44px; height: 32px; padding: 0 9px; font-size: 12.5px; }
   .trip-field .tf-val { font-size: 16px; }
   .trip-swap { right: 8px; width: 36px; height: 36px; font-size: 16px; }
+  .trip-x { right: 50px; }
+  .trip-row.has-x .trip-field { padding-right: 96px; }
   html.bigtext .trip-field .tf-label { height: 36px; font-size: 14px; }
   html.bigtext .trip-field .tf-val { font-size: 18px; }
   html.bigtext .trip-swap { width: 40px; height: 40px; font-size: 18px; }
@@ -937,6 +999,8 @@ html.bigtext .is-kakao { font-size: 16px; }
 @media (min-width: 861px) {
   body.map-collapsed .trip-field { padding-right: 62px; }
   body.map-collapsed .trip-swap { right: 14px; }
+  body.map-collapsed .trip-x { right: 58px; }
+  body.map-collapsed .trip-row.has-x .trip-field { padding-right: 104px; }
 }
 
 /* ===== 첫 화면 다이어트 (2026-12-22 · bus-clean-home) =====
@@ -1081,6 +1145,9 @@ body.clean-home #tripbar .trip-swap {
   border: 2px solid var(--key);
   box-shadow: 0 0 0 4px var(--ground), 0 5px 12px -6px rgb(30 86 49 / .45);
 }
+body.clean-home #tripbar .trip-x { right: 62px; width: 42px; height: 42px; }
+body.clean-home #tripbar .trip-row.has-x .trip-field { padding-right: 112px; }
+body.clean-home .trip-actions { margin: -4px 14px 10px; }
 
 /* 3) 보조 1줄 (50:50) — 54px · 15px */
 body.clean-home .clean-quick { margin: 18px 14px 0; gap: 10px; }
@@ -1326,15 +1393,24 @@ html.bigtext .pick-toast { font-size: 15px; }
     </div>
 
     <div class="tripbar" id="tripbar" aria-label="출발지와 도착지로 노선 찾기">
-      <button type="button" class="trip-field" id="tripFromBtn" data-pick="from" aria-label="출발지 선택">
-        <span class="tf-label">출발</span>
-        <span class="tf-val" id="tripFromVal">어디서 타세요?</span>
-      </button>
+      <div class="trip-row" id="tripFromRow">
+        <button type="button" class="trip-field" id="tripFromBtn" data-pick="from" aria-label="출발지 선택">
+          <span class="tf-label">출발</span>
+          <span class="tf-val" id="tripFromVal">어디서 타세요?</span>
+        </button>
+        <button type="button" class="trip-x" id="tripFromClear" data-trip-x="from" aria-label="출발지 선택 해제" title="출발지 해제" hidden>×</button>
+      </div>
       <button class="trip-swap" id="tripSwapBtn" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지·도착지 바꾸기">⇄</button>
-      <button type="button" class="trip-field" id="tripToBtn" data-pick="to" aria-label="도착지 선택">
-        <span class="tf-label">도착</span>
-        <span class="tf-val" id="tripToVal">어디로 가세요?</span>
-      </button>
+      <div class="trip-row" id="tripToRow">
+        <button type="button" class="trip-field" id="tripToBtn" data-pick="to" aria-label="도착지 선택">
+          <span class="tf-label">도착</span>
+          <span class="tf-val" id="tripToVal">어디로 가세요?</span>
+        </button>
+        <button type="button" class="trip-x" id="tripToClear" data-trip-x="to" aria-label="도착지 선택 해제" title="도착지 해제" hidden>×</button>
+      </div>
+    </div>
+    <div class="trip-actions" id="tripActions" hidden>
+      <button type="button" class="trip-reset" id="tripResetBtn" data-trip-reset>전체 초기화</button>
     </div>
 
     <div class="clean-quick" id="cleanQuickRow">
@@ -1764,6 +1840,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       return c ? { lat: c.lat, lng: c.lng, name: c.name || null, kind: c.kind || 'core' } : null;
     },
     isNarrowViewport: isNarrowViewport,
+    isPickMapMode: function () { return !!state.pickMapMode; },
     offlinePlaceCount: OFFLINE_PLACES.length,
     offlinePlaces: function () { return OFFLINE_PLACES.map(function (p) { return { name: p.name, address: p.address, category: p.category, lat: p.lat, lng: p.lng }; }); },
     nearestStops: function (lat, lng, n) {
@@ -2133,21 +2210,26 @@ html.bigtext .pick-toast { font-size: 15px; }
 
   function addStopDots(list, opts) {
     if (!hasLeaflet) return;
-    var renderer = L.canvas({ padding: 0.3 });
+    // 지도는 preferCanvas 기본 렌더러 하나를 공유한다(별도 L.canvas를 만들면 위에 겹친 캔버스가 클릭을 가로챈다).
     list.forEach(function (s) {
       if (!s.lat || !s.lng) return;
       var isSel = opts && opts.selectedId === s.id;
       var cm = L.circleMarker([s.lat, s.lng], {
-        renderer: renderer, radius: isSel ? 8 : 5,
+        radius: isSel ? 8 : 5,
         color: isSel ? '#111214' : '#2F6FED',
         weight: isSel ? 3 : 1.5,
         fillColor: isSel ? '#111214' : '#2F6FED', fillOpacity: isSel ? 1 : 0.55
       });
       // 모바일 엄지 터치용 투명 히트 영역(반지름 17px) — 보이는 점 크기는 그대로 두고 클릭 영역만 넓힌다.
       var hit = L.circleMarker([s.lat, s.lng], {
-        renderer: renderer, radius: 17, stroke: false, fill: true, fillColor: '#2F6FED', fillOpacity: 0
+        radius: 17, stroke: false, fill: true, fillColor: '#2F6FED', fillOpacity: 0
       });
-      if (!(opts && opts.noPopup)) {
+      if (opts && typeof opts.onPick === 'function') {
+        // 선택 모드(출발·도착 고르기): 파란 점(또는 투명 히트)을 누르면 즉시 그 정류장으로 확정한다.
+        var pickStop = function () { opts.onPick(s); };
+        cm.on('click', pickStop);
+        hit.on('click', pickStop);
+      } else if (!(opts && opts.noPopup)) {
         var popHtml = '<b>' + esc(s.name) + '</b><br>' + esc(AREA_NAME[s.area] || '') + ' · ' +
           s.routes.length + '개 노선<br><button type="button" class="popup-go" data-goto-stop="' + esc(s.id) + '">이 정류장 시간표 보기</button>';
         cm.bindPopup(popHtml);
@@ -2242,7 +2324,8 @@ html.bigtext .pick-toast { font-size: 15px; }
   function addSegMarker(lat, lng, label, cls) {
     if (!hasLeaflet || !lat || !lng) return;
     var color = cls === 'seg-from' ? '#12864A' : '#C0392B';
-    L.circleMarker([lat, lng], { radius: 10, color: color, weight: 3, fillColor: color, fillOpacity: 0.9 }).addTo(hiLayer);
+    // 구분 마커는 선택하고자 하는 정류장 클릭을 가리지 않도록 interactive: false
+    L.circleMarker([lat, lng], { radius: 10, color: color, weight: 3, fillColor: color, fillOpacity: 0.9, interactive: false }).addTo(hiLayer);
     var icon = L.divIcon({ className: 'sel-pin ' + cls, html: '<span>' + esc(label) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] });
     L.marker([lat, lng], { icon: icon, interactive: false, zIndexOffset: 1100 }).addTo(hiLayer);
   }
@@ -2338,7 +2421,6 @@ html.bigtext .pick-toast { font-size: 15px; }
     // 진행 방향 화살표
     var arrowPts = segPts.length > 1 ? segPts : pts;
     if (arrowPts.length > 1) routeArrows(hi, arrowPts, '#111214');
-    var renderer = L.canvas({ padding: 0.3 });
     r.stops.forEach(function (st, i) {
       if (!st.lat || !st.lng) return;
       var isFrom = !!(mt && i === mt.fromIdx), isTo = !!(mt && i === mt.toIdx);
@@ -2349,7 +2431,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       var radius = (isFrom || isTo) ? 9 : cur ? 8 : (isFirst || isLast) ? 7 : 4.5;
       var weight = (isFrom || isTo || cur) ? 3 : (isFirst || isLast) ? 2.5 : 1.5;
       var cm = L.circleMarker([st.lat, st.lng], {
-        renderer: renderer, radius: radius,
+        radius: radius,
         color: isFrom || isTo ? '#fff' : color, weight: weight,
         fillColor: fill, fillOpacity: (isFrom || isTo || cur || isFirst || isLast) ? 1 : 0.95
       });
@@ -2359,7 +2441,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       cm.addTo(rLayer);
       // 투명 터치 히트 영역(반지름 17px) — 노선 위 정류장 점도 엄지로 쉽게 누르게.
       var hit = L.circleMarker([st.lat, st.lng], {
-        renderer: renderer, radius: 17, stroke: false, fill: true, fillColor: color, fillOpacity: 0
+        radius: 17, stroke: false, fill: true, fillColor: color, fillOpacity: 0
       });
       hit.bindPopup(popHtml);
       hit.addTo(rLayer);
@@ -2487,7 +2569,7 @@ html.bigtext .pick-toast { font-size: 15px; }
   /* ── 상태 / 뷰 ────────────────────────── */
   // 첫 화면은 항상 전체·홈(진안읍 중심 줌 14). 권역은 상단 권역 칩으로 골라 본다.
   var initialState = { area: 'all', view: { type: 'home' } };
-  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false, cleanMoreOpen: false };
+  var state = { view: initialState.view, history: [], area: initialState.area, rt: null, rtFor: null, curRoute: null, compareList: null, compareCtx: null, compareRefs: null, compareOpen: false, homeMapOpen: false, cleanMoreOpen: false, pickMapMode: false };
   var trip = { from: null, to: null };
   var viewEl = document.getElementById('view');
   var searchEl = document.getElementById('search');
@@ -2496,6 +2578,12 @@ html.bigtext .pick-toast { font-size: 15px; }
   var tripbar = document.getElementById('tripbar');
   var tripFromVal = document.getElementById('tripFromVal');
   var tripToVal = document.getElementById('tripToVal');
+  var tripFromClear = document.getElementById('tripFromClear');
+  var tripToClear = document.getElementById('tripToClear');
+  var tripFromRow = document.getElementById('tripFromRow');
+  var tripToRow = document.getElementById('tripToRow');
+  var tripActions = document.getElementById('tripActions');
+  var tripResetBtn = document.getElementById('tripResetBtn');
   var globalSearchBox = document.getElementById('globalSearchBox');
   var nearBtn = document.getElementById('nearBtn');
   var areaChipsEl = document.getElementById('areaChips');
@@ -2541,6 +2629,8 @@ html.bigtext .pick-toast { font-size: 15px; }
     if (showPickToast._t) clearTimeout(showPickToast._t);
     showPickToast._t = setTimeout(function () { el.hidden = true; }, 2600);
   }
+  // 1안(선택된 칸만 바뀜 · 자동 이동 X): 고른 칸만 채우고 홈으로 돌아간다.
+  // 반대쪽 칸도 이미 채워져 있으면 renderHome() → renderTrip() 결과 화면으로 이어진다.
   function chooseRef(which, ref) {
     if (!ref) return;
     // ② 같은 정류장을 출발지·도착지로 중복 선택하면 안내하고 선택 화면에 머문다.
@@ -2550,15 +2640,24 @@ html.bigtext .pick-toast { font-size: 15px; }
       return;
     }
     trip[which] = ref;
-    if (which === 'from' && !trip.to) {
-      state.view = { type: 'pick', which: 'to' };
-      // ① 도착지 선택 화면으로 전환되며 350ms 터치 잠금
-      setPickLock(PICK_LOCK_MS);
-      render();
-      return;
-    }
     clearPickLock();
     returnHome();
+  }
+  // 전체 초기화 — 출발·도착을 모두 비우고 히스토리도 지워 첫 홈으로 되돌린다.
+  function resetTrip() {
+    trip.from = null; trip.to = null;
+    state.history = [];
+    state.view = { type: 'home' };
+    state.pickMapMode = false;
+    clearPickLock();
+    render();
+  }
+  // 카드 오른쪽 × — 해당 칸만 비우고 선택 화면을 열지 않는다.
+  function clearTripField(which) {
+    if (which !== 'from' && which !== 'to') return;
+    trip[which] = null;
+    clearPickLock();
+    render();
   }
 
   // 좁은 화면(≤900px)에서 출발·도착 고르기가 열리면 화면 전체를 쓰는 검색 시트(body.pick-sheet)로 전환한다.
@@ -2570,10 +2669,49 @@ html.bigtext .pick-toast { font-size: 15px; }
     } catch (e) {}
     return typeof window.innerWidth === 'number' && window.innerWidth <= PICK_SHEET_MAX_WIDTH;
   }
+  // 모바일 '지도에서 찍기' 모드: sticky 높이를 top 오프셋으로 넘겨 지도가 남은 화면 전체를 채우게 한다.
+  function syncPickMapTop() {
+    if (!document.body.classList.contains('pick-map-mode')) return;
+    var st = document.querySelector('#view .pick-sticky');
+    var h = (st && st.getBoundingClientRect) ? Math.round(st.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--pick-map-top', (h > 0 ? h : 0) + 'px');
+  }
+  var pickMapResizeTimer = null;
+  function setPickMapMode(on) {
+    var mapOn = !!on && !!(state.view && state.view.type === 'pick') && isNarrowViewport();
+    state.pickMapMode = mapOn;
+    document.body.classList.toggle('pick-map-mode', mapOn);
+    var tabs = document.querySelectorAll('#view .pick-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var isOn = tabs[i].getAttribute('data-pick-tab') === (mapOn ? 'map' : 'search');
+      tabs[i].classList.toggle('on', isOn);
+      tabs[i].setAttribute('aria-selected', isOn ? 'true' : 'false');
+    }
+    if (!mapOn) return;
+    syncPickMapTop();
+    if (!map || !map.invalidateSize) return;
+    map.invalidateSize();
+    var raf = (typeof window.requestAnimationFrame === 'function') ? window.requestAnimationFrame.bind(window) : function (fn) { setTimeout(fn, 16); };
+    raf(function () {
+      if (!document.body.classList.contains('pick-map-mode')) return;
+      syncPickMapTop();
+      if (map && map.invalidateSize) map.invalidateSize();
+    });
+    if (pickMapResizeTimer) clearTimeout(pickMapResizeTimer);
+    pickMapResizeTimer = setTimeout(function () {
+      pickMapResizeTimer = null;
+      if (!document.body.classList.contains('pick-map-mode')) return;
+      syncPickMapTop();
+      if (map && map.invalidateSize) map.invalidateSize();
+    }, 180);
+  }
   function syncPickSheet() {
     var picking = !!(state.view && state.view.type === 'pick');
+    var narrow = picking && isNarrowViewport();
+    if (!narrow) state.pickMapMode = false;
     document.body.classList.toggle('pick-open', picking);
-    document.body.classList.toggle('pick-sheet', picking && isNarrowViewport());
+    document.body.classList.toggle('pick-sheet', narrow);
+    document.body.classList.toggle('pick-map-mode', narrow && !!state.pickMapMode);
   }
 
   function updateChrome() {
@@ -2596,6 +2734,11 @@ html.bigtext .pick-toast { font-size: 15px; }
     var fb = document.getElementById('tripFromBtn'), tb = document.getElementById('tripToBtn');
     if (fb) fb.classList.toggle('set', !!trip.from);
     if (tb) tb.classList.toggle('set', !!trip.to);
+    if (tripFromClear) tripFromClear.hidden = !trip.from;
+    if (tripToClear) tripToClear.hidden = !trip.to;
+    if (tripFromRow) tripFromRow.classList.toggle('has-x', !!trip.from);
+    if (tripToRow) tripToRow.classList.toggle('has-x', !!trip.to);
+    if (tripActions) tripActions.hidden = !(trip.from || trip.to);
     updateMetaLine();
     updateMarketHint(v !== 'stop' && v !== 'route');
   }
@@ -2698,7 +2841,25 @@ html.bigtext .pick-toast { font-size: 15px; }
   var pickComposing = false;
   var pickCompText = '';
 
+  // 선택 모드 지도: 전체 정류장 파란 점을 onPick 콜백으로 연결해 누르면 바로 확정하게 한다.
+  function setupPickMap(which) {
+    if (!hasLeaflet) return;
+    clearRoute(); clearHi(); clearBase();
+    addStopDots(stops, { onPick: function (s) { chooseRef(which, stopRef(s)); } });
+    // 반대편 칸이 이미 정해져 있으면 지도에 '출발 · 이름'/'도착 · 이름' 구분 마커를 함께 보여 준다.
+    var other = which === 'from' ? trip.to : trip.from;
+    if (other) {
+      var op = refPoint(other);
+      if (op) addSegMarker(op.lat, op.lng, (which === 'from' ? '도착 · ' : '출발 · ') + other.name, which === 'from' ? 'seg-to' : 'seg-from');
+    }
+    var p = refPoint(other || trip[which]);
+    if (p) map.setView([p.lat, p.lng], 14);
+    else map.setView(HOME_VIEW_CENTER, HOME_VIEW_ZOOM);
+  }
+
   function renderPick(which) {
+    state.pickMapMode = false;
+    document.body.classList.remove('pick-map-mode');
     var title = which === 'from' ? '출발지를 골라주세요' : '어디로 가시나요?';
     var sub = which === 'from'
       ? '정류장을 고르면 그곳에서 출발하는 노선을 찾아요. 뒤에 도착지도 이어서 골라주세요.'
@@ -2707,11 +2868,17 @@ html.bigtext .pick-toast { font-size: 15px; }
     var html = '<div class="pick-sticky">';
     html += '<div class="pick-top"><button type="button" class="back pick-back" data-back aria-label="뒤로 가기">← <span class="pick-back-txt">뒤로</span></button>' +
       '<h2 class="vhead pick-title">' + esc(title) + '</h2></div>';
+    // 모바일(≤900px)에서만 보이는 방법 전환 탭 — 검색 목록 ↔ 지도에서 직접 찍기
+    html += '<div class="pick-tabs" role="tablist" aria-label="정류장을 고르는 방법">' +
+      '<button type="button" class="pick-tab on" data-pick-tab="search" role="tab" aria-selected="true">검색으로 찾기</button>' +
+      '<button type="button" class="pick-tab" data-pick-tab="map" role="tab" aria-selected="false">지도에서 찍기</button>' +
+      '</div>';
     html += '<p class="vsub">' + esc(sub) + '</p>';
     // 도착지 선택 화면 상단에 ‘출발: {이름}’ 확인 배지 — 지금 단계가 헷갈리지 않게 또렷이 보여 준다.
     if (which === 'to' && trip.from) html += '<div class="pick-from-badge" id="pickFromBadge">출발: <b>' + esc(trip.from.name) + '</b></div>';
     if (which === 'from' && trip.to) html += '<div class="pick-from-badge" id="pickToBadge">도착: <b>' + esc(trip.to.name) + '</b></div>';
     html += '<div class="pick-toast" id="pickToast" role="alert" hidden></div>';
+    html += '<p class="pick-map-hint" id="pickMapHint">지도에서 정류장 파란 점을 눌러 선택하세요</p>';
     // 검색 입력창을 <form>으로 감싸 iOS 키보드의 파란 🔍(검색) 버튼/Enter로 submit되게 한다.
     html += '<form id="pickForm" class="searchbox pickbox pick-form" role="search" autocomplete="off" novalidate>' +
       '<div class="pick-input-row">' +
@@ -2780,6 +2947,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     }
     var panel = document.getElementById('panel');
     if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    setupPickMap(which);
   }
 
   // 한글 조합(IME) 중인 글자(pickCompText)를 현재 입력값에 겹치지 않게 합친다.
@@ -3823,10 +3991,11 @@ html.bigtext .pick-toast { font-size: 15px; }
     }
     var v = state.view;
     if (v.type === 'pick') {
-      var pt = e.target.closest('[data-back],[data-pick-stop],[data-pick-area],[data-quick],[data-pick-clear]');
+      var pt = e.target.closest('[data-back],[data-pick-tab],[data-pick-stop],[data-pick-area],[data-quick],[data-pick-clear]');
       if (!pt) return;
       if (pt.hasAttribute('data-back')) { goBack(); return; }
-      if (pt.hasAttribute('data-pick-clear')) { trip[v.which] = null; render(); return; }
+      if (pt.hasAttribute('data-pick-tab')) { setPickMapMode(pt.getAttribute('data-pick-tab') === 'map'); return; }
+      if (pt.hasAttribute('data-pick-clear')) { clearTripField(v.which); return; }
       // ① 출발지 선택 직후 350ms 터치 잠금 중에는 목록 클릭을 무시한다(겹침·더블탭 방지).
       if (pickLocked()) return;
       if (pt.hasAttribute('data-quick')) { var qi = parseInt(pt.getAttribute('data-quick'), 10); if (QUICK_PICKS[qi]) chooseRef(v.which, QUICK_PICKS[qi].ref); return; }
@@ -3864,7 +4033,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     var t = e.target.closest('[data-back],[data-stop],[data-route],[data-from-route],[data-trip-route],[data-xfer-route],[data-trip-clear]');
     if (!t) return;
     if (t.hasAttribute('data-back')) { goBack(); return; }
-    if (t.hasAttribute('data-trip-clear')) { trip.from = null; trip.to = null; render(); return; }
+    if (t.hasAttribute('data-trip-clear')) { resetTrip(); return; }
     var trid = t.getAttribute('data-trip-route');
     if (trid) { selectRoute(trid, null, trip.to, trip.from); return; }
     var xrid = t.getAttribute('data-xfer-route');
@@ -3928,6 +4097,9 @@ html.bigtext .pick-toast { font-size: 15px; }
   /* ── 출발·도착 바 이벤트 ─────────────── */
   document.getElementById('tripFromBtn').addEventListener('click', function () { openPicker('from'); });
   document.getElementById('tripToBtn').addEventListener('click', function () { openPicker('to'); });
+  if (tripFromClear) tripFromClear.addEventListener('click', function (e) { e.stopPropagation(); clearTripField('from'); });
+  if (tripToClear) tripToClear.addEventListener('click', function (e) { e.stopPropagation(); clearTripField('to'); });
+  if (tripResetBtn) tripResetBtn.addEventListener('click', function (e) { e.stopPropagation(); resetTrip(); });
   document.getElementById('tripSwapBtn').addEventListener('click', function () {
     if (!trip.from && !trip.to) return;
     var t = trip.from; trip.from = trip.to; trip.to = t;
@@ -4115,7 +4287,13 @@ html.bigtext .pick-toast { font-size: 15px; }
   renderChips();
   render();
   window.addEventListener('hashchange', function () {});
-  window.addEventListener('resize', syncPickSheet);
+  window.addEventListener('resize', function () {
+    syncPickSheet();
+    if (document.body.classList.contains('pick-map-mode')) {
+      syncPickMapTop();
+      if (map && map.invalidateSize) map.invalidateSize();
+    }
+  });
   if (typeof window.matchMedia === 'function') {
     try {
       var pickSheetMq = window.matchMedia('(max-width: ' + PICK_SHEET_MAX_WIDTH + 'px)');
