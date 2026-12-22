@@ -1016,6 +1016,122 @@ html.bigtext .clean-foot { font-size: 13.5px; }
   body.clean-home .clean-quick > button { font-size: 12.5px !important; padding: 0 4px !important; }
 }
 
+/* ===== 큰 3D 클레이 히어로 균형 (2026-12-22 · bus-home-hero-big) =====
+   접힌 첫 화면(clean-home, clean-more-open 아님)에서만 세로형 큰 히어로(320px)로 키우고,
+   ‘정류장·노선 직접 찾기’를 펼치면(clean-more-open) 위의 슬림 가로형 히어로(112px)로 돌아간다.
+   첫 화면 히어로는 부제 없이 ‘진안 버스’ 제목 + ‘큰 글씨’ + 3D 클레이 정류장 아트만 둔다.
+   출발/도착 78px · 보조 54px · 접이식 52px · 넉넉한 여백은 clean-home 공통. */
+/* 부제는 첫 화면 히어로에서 쓰지 않는다(상세 화면의 컴팩트 헤더에만 남는다) */
+body.clean-home #homeHero .top .tagline { display: none; }
+/* 1) 세로형 큰 히어로 — 제목·큰 글씨는 위, 3D 클레이 정류장 디오라마는 가운데보다 살짝 위에 크게 */
+body.clean-home:not(.clean-more-open) #homeHero {
+  height: 320px; min-height: 320px;
+  margin: 12px 12px 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F9F6EE 36%, #F9F6EE 100%);
+  border: 1px solid #E2DBCD;
+  box-shadow: var(--card-shadow), 0 18px 30px -18px rgb(30 42 31 / .30);
+}
+body.clean-home:not(.clean-more-open) #homeHero .hero-inner { height: auto; justify-content: flex-start; }
+body.clean-home:not(.clean-more-open) #homeHero .hero-shade { display: none; }
+body.clean-home:not(.clean-more-open) #homeHero .top {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 18px 22px 0 22px;
+  column-gap: 8px; row-gap: 4px;
+  align-content: start;
+}
+body.clean-home:not(.clean-more-open) #homeHero .top h1 { font-size: 27px; line-height: 1.15; letter-spacing: -0.025em; }
+body.clean-home:not(.clean-more-open) #homeHero .top .bigtext-toggle {
+  min-height: 34px; padding: 0 12px; font-size: 12.5px;
+  border-color: #D9D2C3;
+}
+body.clean-home:not(.clean-more-open) #homeHero .top .tagline {
+  font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em;
+  margin-top: 1px; max-width: none;
+}
+body.clean-home:not(.clean-more-open) #homeHero .hero-art {
+  position: absolute; left: 0; right: auto; top: auto; bottom: 14px;
+  width: calc(100% - 30px); height: 250px; max-width: none;
+  object-fit: cover; object-position: right bottom;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%), linear-gradient(90deg, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%), linear-gradient(90deg, #000 calc(100% - 14px), transparent 100%);
+  mask-composite: intersect;
+}
+
+/* 2) 출발 / 도착 세로 2단 카드 — 78px 높이 · 18px 본문 · 44px 교환 버튼 */
+body.clean-home #tripbar { margin: 18px 14px 0; gap: 10px; }
+body.clean-home #tripbar .trip-field {
+  min-height: 78px;
+  padding: 12px 72px 12px 14px;
+  gap: 13px;
+  border-radius: 18px;
+  border-color: rgba(31,95,67,.26);
+  box-shadow: 0 3px 10px rgba(31,95,67,.06);
+}
+body.clean-home #tripbar .trip-field .tf-label {
+  min-width: 58px; height: 40px; padding: 0 14px;
+  font-size: 15px; letter-spacing: -0.02em;
+}
+body.clean-home #tripbar .trip-field .tf-val {
+  font-size: 18px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25;
+}
+body.clean-home #tripbar .trip-swap {
+  right: 12px; width: 44px; height: 44px; font-size: 20px;
+  border: 2px solid var(--key);
+  box-shadow: 0 0 0 4px var(--ground), 0 5px 12px -6px rgb(30 86 49 / .45);
+}
+
+/* 3) 보조 1줄 (50:50) — 54px · 15px */
+body.clean-home .clean-quick { margin: 18px 14px 0; gap: 10px; }
+body.clean-home .clean-quick > button {
+  min-height: 54px !important; padding: 0 6px !important;
+  gap: 7px; border-radius: 17px !important;
+  font-size: 15px !important;
+  box-shadow: 0 2px 7px rgba(31,95,67,.06) !important;
+}
+
+/* 4) 접이식 1줄 — 52px · 15px */
+body.clean-home .clean-more {
+  margin: 16px 14px 0;
+  min-height: 52px; padding: 0 18px;
+  border-radius: 17px; font-size: 15px;
+}
+body.clean-home .clean-more .caret { font-size: 14px; }
+
+/* 5) 하단 한 줄 — 화면 맨 아래에 편안히 */
+body.clean-home:not(.clean-more-open) .clean-foot {
+  margin: auto 0 0; padding: 24px 16px 44px;
+  font-size: 12.5px; letter-spacing: -0.01em;
+}
+
+/* 큰 글씨 모드 — 큰 히어로에서도 아트와 겹치지 않게 키운다 */
+html.bigtext body.clean-home:not(.clean-more-open) #homeHero .top h1 { font-size: 31px; }
+html.bigtext body.clean-home:not(.clean-more-open) #homeHero .top .tagline { font-size: 17px; }
+html.bigtext body.clean-home:not(.clean-more-open) #homeHero .top .bigtext-toggle { min-height: 44px; padding: 0 14px; font-size: 14.5px; }
+html.bigtext body.clean-home #tripbar .trip-field .tf-val { font-size: 20px; }
+html.bigtext body.clean-home .clean-quick > button { font-size: 17px !important; min-height: 58px !important; }
+html.bigtext body.clean-home .clean-more { font-size: 17px; min-height: 58px; }
+html.bigtext body.clean-home:not(.clean-more-open) .clean-foot { font-size: 14px; }
+
+@media (max-width: 340px) {
+  /* 320px 폰: 큰 히어로의 클레이 아트를 정중앙에 두고(너비 = 50% + 152px) 버튼 문구를 줄인다 */
+  body.clean-home:not(.clean-more-open) #homeHero .hero-art { width: calc(50% + 152px); }
+  body.clean-home .clean-quick > button { font-size: 13.5px !important; padding: 0 4px !important; }
+  body.clean-home .clean-more { font-size: 14px; }
+  html.bigtext body.clean-home .clean-quick > button { font-size: 15.5px !important; }
+  html.bigtext body.clean-home .clean-more { font-size: 16px; }
+  html.bigtext body.clean-home #tripbar .trip-field .tf-val { font-size: 19px; }
+}
+
+@media (min-width: 861px) {
+  /* 데스크톱 지도 접힘(패널 760px): 클레이 디오라마를 히어로 가운데에 조금 더 크게 둔다 */
+  body.map-collapsed.clean-home:not(.clean-more-open) #homeHero .hero-art {
+    left: calc(50% - 265px); right: auto; top: auto; bottom: 0;
+    width: 460px; height: 320px;
+  }
+}
+
 /* ===== 노선 타임라인 3단 분할 (2026-12-22 · bus-clean-timeline) ===== */
 .tl-summary {
   margin: 2px 0 10px; padding: 12px 16px 13px;
