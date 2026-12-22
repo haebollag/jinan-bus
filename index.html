@@ -1330,6 +1330,66 @@ html.bigtext .tl-list-row .tl-lname { font-size: 16px; }
 html.bigtext .tl-list-row .tl-ltime { font-size: 13.5px; }
 html.bigtext .tl-note { font-size: 13.5px; }
 
+/* ===== 하위 화면 공통 상단 내비게이션 (2026-12-23 · bus-subnav) =====
+   near·stop·route·area 화면에서 큰 알약 버튼 [← 뒤로] [홈]을 sticky 바로 상시 배치한다.
+   pick 화면은 기존 pick-sticky 뒤로 버튼을 그대로 쓰고 여기서는 숨긴다. */
+.subnav { display: none; }
+body.view-near #subNav,
+body.view-stop #subNav,
+body.view-route #subNav,
+body.view-area #subNav {
+  display: flex; align-items: center; gap: 8px;
+  position: sticky; top: 0; z-index: 30;
+  margin: 0; padding: 6px 14px 8px;
+  background: var(--ground);
+}
+.subnav-btn {
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--key);
+  background: var(--surface); color: var(--key);
+  font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+  box-shadow: 0 2px 8px -4px rgb(30 86 49 / .35);
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.subnav-btn:active { transform: scale(.97); background: var(--green-bg); }
+.subnav-back { flex: 1.35 1 0; }
+.subnav-home { flex: 1 1 0; background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: 0 6px 14px -8px rgb(30 86 49 / .7); }
+.subnav-home:active { background: var(--key); opacity: .88; }
+html.bigtext .subnav-btn { min-height: 50px; font-size: 17px; }
+/* 제목·로고를 눌러도 홈으로 돌아간다 */
+#homeHero .top h1 { cursor: pointer; }
+#homeHero .top .brand-bus { cursor: pointer; }
+/* 하위 화면 컴팩트 헤더: 제목·큰 글씨 한 줄만 남기고 부제·안내 줄은 접어 지도 아래 공간을 넓힌다 */
+body.view-near #homeHero.compact .tagline,
+body.view-stop #homeHero.compact .tagline,
+body.view-route #homeHero.compact .tagline,
+body.view-near #homeHero.compact .meta,
+body.view-stop #homeHero.compact .meta,
+body.view-route #homeHero.compact .meta { display: none; }
+body.view-near #homeHero.compact .top,
+body.view-stop #homeHero.compact .top,
+body.view-route #homeHero.compact .top { padding: 12px 16px 2px; }
+/* 하위 화면(near·stop·route): 설치 바·내 주변 버튼·검색창·권역 칩은 상단 내비·본문과 겹치므로 CSS로만 숨긴다.
+   버튼·검색창 자체는 홈 화면에 그대로 살아 있고 hidden 속성도 바꾸지 않는다. */
+body.view-near #installBar,
+body.view-stop #installBar,
+body.view-route #installBar,
+body.view-near #cleanQuickRow,
+body.view-stop #cleanQuickRow,
+body.view-route #cleanQuickRow,
+body.view-near #nearNotice,
+body.view-stop #nearNotice,
+body.view-route #nearNotice,
+body.view-near #cleanMorePanel,
+body.view-stop #cleanMorePanel,
+body.view-route #cleanMorePanel,
+body.view-near #cleanMoreBtn,
+body.view-stop #cleanMoreBtn,
+body.view-route #cleanMoreBtn { display: none !important; }
+body.view-near #view { padding-top: 2px; }
+
 /* ===== 노선 타임라인 화면(출발지→도착지 구간으로 연 노선) ===== */
 body.route-timeline #installBar,
 body.route-timeline #cleanQuickRow,
@@ -1374,7 +1434,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       <div class="hero-inner">
         <header class="top">
           <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
-          <h1>진안 버스</h1>
+          <h1 id="homeTitle" role="button" tabindex="0" aria-label="진안 버스 홈으로 가기" title="홈으로 가기">진안 버스</h1>
           <button type="button" class="bigtext-toggle" id="bigTextBtn" aria-pressed="false" title="큰 글씨 켜기">큰 글씨</button>
           <p class="tagline" id="tagline">어디서 어디로 가시나요?</p>
           <p class="meta" id="metaLine">진안군 649개 정류장 · 완행·시외 통합</p>
@@ -1385,6 +1445,11 @@ html.bigtext .pick-toast { font-size: 15px; }
         </div>
       </div>
     </section>
+
+    <nav class="subnav" id="subNav" aria-label="화면 이동" hidden>
+      <button type="button" class="subnav-btn subnav-back" data-back aria-label="뒤로 가기">← 뒤로</button>
+      <button type="button" class="subnav-btn subnav-home" id="subHomeBtn" aria-label="진안 버스 홈으로 가기">홈</button>
+    </nav>
 
     <div class="install-bar" id="installBar">
       <span class="install-ico" aria-hidden="true">📲</span>
@@ -2588,6 +2653,25 @@ html.bigtext .pick-toast { font-size: 15px; }
   var nearBtn = document.getElementById('nearBtn');
   var areaChipsEl = document.getElementById('areaChips');
   var heroEl = document.getElementById('homeHero');
+  var subNavEl = document.getElementById('subNav');
+  var subHomeBtn = document.getElementById('subHomeBtn');
+
+  // 하위 화면(near·stop·route·area)의 '홈' 버튼 · 상단 제목 탭 — 출발·도착과 히스토리를 모두 비우고
+  // 깔끔한 첫 화면으로 돌아간다.
+  function goHomeClean() {
+    trip.from = null; trip.to = null;
+    state.history = [];
+    state.view = { type: 'home' };
+    state.area = 'all';
+    state.homeMapOpen = false;
+    state.cleanMoreOpen = false;
+    state.pickMapMode = false;
+    clearPickLock();
+    renderChips();
+    render();
+    var panel = document.getElementById('panel');
+    if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
 
   function openPicker(which) {
     pushView({ type: 'pick', which: which });
@@ -2721,7 +2805,10 @@ html.bigtext .pick-toast { font-size: 15px; }
     syncPickSheet();
     applyHomeMapState();
     applyCleanHomeState();
+    var viewTypes = ['home', 'pick', 'stop', 'route', 'area', 'near'];
+    for (var vi = 0; vi < viewTypes.length; vi++) document.body.classList.toggle('view-' + viewTypes[vi], v === viewTypes[vi]);
     document.body.classList.toggle('route-timeline', v === 'route' && !!(state.view && state.view.toRef));
+    if (subNavEl) subNavEl.hidden = !(v === 'near' || v === 'stop' || v === 'route' || v === 'area');
     // 히어로 배너는 홈·권역 화면에서 일러스트와 인사 줄까지, 상세 화면에서는 컴팩트 헤더만 보여준다.
     if (heroEl) heroEl.classList.toggle('compact', !(v === 'home' || v === 'area'));
     var tripVisible = v === 'home' || v === 'pick' || v === 'area';
@@ -2748,6 +2835,8 @@ html.bigtext .pick-toast { font-size: 15px; }
     if (state.history.length) { state.view = state.history.pop(); }
     else state.view = { type: 'home' };
     render();
+    var panel = document.getElementById('panel');
+    if (panel && panel.scrollTo) panel.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
 
   function selectStop(id, fromRouteId) {
@@ -3599,7 +3688,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       rtHtml = '<div class="rtbar"><span class="dot"></span><span>시간표 예상으로 안내 중<small>실시간 도착정보는 지금 불러오지 못했어요.</small></span></div>';
     }
 
-    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
+    var html = '';
     html += '<header class="signboard sign-stop" data-signboard>' +
       '<span class="sign-kind">정류장</span>' +
       '<h2 class="vhead">' + esc(s.name) + '</h2>' +
@@ -3833,7 +3922,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       if (!g) return st.id === curStopId || st.name === curStop.name;
       return g.id === curStop.id;
     }
-    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
+    var html = '';
 
     /* ── 출발지→도착지 구간으로 노선을 연 경우: 타임라인 3단 분할 ──
        요약 배지 → (이전 정류장 접힘) → 내 구간 타임라인 카드 → (이후 정류장 접힘) */
@@ -4107,6 +4196,27 @@ html.bigtext .pick-toast { font-size: 15px; }
     render();
   });
 
+  /* ── 하위 화면 상단 내비게이션([← 뒤로] [홈]) · 제목·로고 탭 → 홈 ── */
+  if (subNavEl) {
+    subNavEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-back')) { goBack(); return; }
+      if (b.id === 'subHomeBtn') { goHomeClean(); return; }
+    });
+  }
+  if (heroEl) {
+    heroEl.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('h1, .brand-bus') : null;
+      if (t) goHomeClean();
+    });
+    heroEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target.closest ? e.target.closest('h1') : null;
+      if (t) { e.preventDefault(); goHomeClean(); }
+    });
+  }
+
   /* ── 내 주변 정류장 ────────────────────── */
   nearBtn.addEventListener('click', function () {
     if (!navigator.geolocation) { showNearNotice('이 브라우저에서는 위치 기능을 사용할 수 없어요.'); return; }
@@ -4135,7 +4245,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     render();
   }
   function renderNear(list, lat, lng) {
-    var html = '<button type="button" class="back" data-back>← 뒤로</button>';
+    var html = '';
     html += '<div class="near-top"><h2>내 주변 정류장 TOP 5</h2><span>가까운 순</span></div><div class="card">';
     list.forEach(function (x) {
       html += '<button type="button" class="list-row" data-stop="' + esc(x.s.id) + '">' +
