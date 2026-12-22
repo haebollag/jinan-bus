@@ -96,23 +96,24 @@ a { color: inherit; }
   column-gap: 10px;
   row-gap: 3px;
 }
-.brand-bus { display: block; grid-column: 1; grid-row: 1; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
-.top h1 { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.brand-bus { display: block; grid-column: 1; grid-row: 1; width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+.top h1 { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
 .top .bigtext-toggle { grid-column: 3; grid-row: 1; margin-left: 0; }
+.hero .top .bigtext-toggle { min-height: 34px; padding: 0 11px; font-size: 12px; }
 .top .tagline {
-  grid-column: 2 / -1; grid-row: 2; margin: 2px 0 0;
-  font-size: 13px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em;
+  grid-column: 2 / -1; grid-row: 2; margin: 1px 0 0;
+  font-size: 12px; font-weight: 700; line-height: 1.28; letter-spacing: -0.01em;
   color: var(--key); text-wrap: balance;
 }
-.top .meta { grid-column: 2 / -1; grid-row: 3; margin: 0; font-size: 12.5px; color: var(--quiet); }
+.top .meta { grid-column: 2 / -1; grid-row: 3; margin: 0; font-size: 11.5px; line-height: 1.3; color: var(--quiet); }
 @media (max-width: 340px) { .top .tagline { grid-column: 1 / -1; } }
 
 /* ── 진안 감성 히어로 배너 (첫 화면 상단 · 컴팩트 110~140px) ─────── */
 .hero {
   position: relative;
-  margin: 10px 12px 8px;
-  min-height: 124px;
-  border-radius: 22px;
+  margin: 8px 12px 6px;
+  min-height: 104px;
+  border-radius: 20px;
   overflow: hidden;
   background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 44%, #F9F6EE 58%, #F9F6EE 100%);
   border: 1px solid var(--edge);
@@ -131,17 +132,17 @@ a { color: inherit; }
   background: linear-gradient(90deg, rgb(255 255 255 / .96) 0%, rgb(255 255 255 / .92) 26%, rgb(255 255 255 / .66) 36%, rgb(255 255 255 / .22) 42%, rgb(255 255 255 / 0) 48%);
 }
 .hero-inner { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; min-width: 0; }
-.hero .top { padding: 12px 16px 2px; row-gap: 2px; }
+.hero .top { padding: 9px 14px 0; column-gap: 8px; row-gap: 0; }
 .hero-row {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 4px 16px 11px;
+  padding: 2px 14px 8px;
 }
 .hero-greet {
   display: inline-flex; align-items: center; gap: 4px;
-  max-width: 100%; margin: 0; padding: 3px 10px;
+  max-width: 100%; margin: 0; padding: 2px 9px;
   border-radius: 999px;
   background: #FFFFFF; color: var(--key);
-  font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
+  font-size: 11.5px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
   word-break: keep-all; text-wrap: balance;
   box-shadow: 0 1px 4px rgb(30 42 31 / .10), inset 0 0 0 1px #C7D9C9;
 }
@@ -156,7 +157,7 @@ a { color: inherit; }
    정류장 표지판·나무 벤치·버스·마이산이 글씨에 가리거나 잘리지 않고 온전히 보이게 한다. */
 @media (max-width: 860px) {
   .hero-art {
-    top: auto; bottom: 0; height: 139px;
+    top: auto; bottom: 0; height: 118px;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
   }
@@ -170,7 +171,7 @@ a { color: inherit; }
    글씨는 왼쪽 단에만 두고 3D 클레이 디오라마(오른쪽)를 안개 없이 온전히 보여준다. */
 @media (min-width: 861px) {
   body:not(.map-collapsed) .hero-art {
-    top: auto; bottom: 0; height: 139px;
+    top: auto; bottom: 0; height: 118px;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
   }
@@ -250,6 +251,16 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 }
 .primary:active { transform: scale(.97); }
 .primary[disabled] { opacity: .55; }
+/* 내 주변 정류장 찾기는 출발 → 도착 카드로 시선이 집중되도록 슬림한 보조 톤 버튼으로 낮춘다 */
+#nearBtn.primary {
+  min-height: 42px; padding: 0 14px;
+  background: var(--fill); color: var(--quiet);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+  font-size: 13.5px; font-weight: 700;
+}
+#nearBtn.primary:active { transform: scale(.98); }
+html.bigtext #nearBtn.primary { min-height: 48px; padding: 0 16px; font-size: 16px; }
 .chips {
   display: flex; flex: none; gap: 8px; overflow-x: auto; padding: 4px 18px 10px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -266,27 +277,49 @@ html.bigtext .hero .market-hint { font-size: 14px; }
 .chip:active { transform: scale(.96); }
 .chip.on { background: var(--key); color: var(--on-key); border-color: transparent; }
 
-/* ── 출발지·도착지 길찾기 ─────────────── */
-.tripbar { margin: 0 18px 10px; display: flex; align-items: stretch; gap: 8px; }
+/* ── 출발지·도착지 길찾기 (출발 / 도착 세로 2단 카드 · 핵심 주인공) ─────── */
+.tripbar {
+  margin: 2px 14px 12px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  position: relative;
+}
 .trip-field {
-  flex: 1; min-width: 0; min-height: 52px; padding: 6px 14px;
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
-  border-radius: 16px; background: var(--surface); color: var(--text);
-  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
+  flex: none; width: 100%; min-width: 0; min-height: 100px;
+  padding: 12px 72px 12px 14px;
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px;
+  border-radius: 20px;
+  border: 2px solid var(--key);
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 14px 26px -18px rgb(30 86 49 / .62), 0 2px 8px rgb(30 42 31 / .07);
   text-align: left; transition: transform 120ms ease-out;
 }
 .trip-field:active { transform: scale(.98); }
-.trip-field .tf-label { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
-.trip-field .tf-val { max-width: 100%; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trip-field:not(.set) .tf-val { color: var(--faint); font-weight: 600; }
+.trip-field .tf-label {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 16px;
+  background: var(--key); color: var(--on-key);
+  font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+}
+.trip-field .tf-val {
+  flex: 1 1 auto; min-width: 0; max-width: 100%;
+  font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.trip-field:not(.set) .tf-val { color: var(--quiet); font-weight: 800; }
 .trip-swap {
-  flex: none; width: 44px; min-height: 44px; border-radius: 50%;
-  background: var(--surface); color: var(--text); font-size: 18px; font-weight: 700;
-  border: 1px solid var(--edge); box-shadow: var(--card-shadow);
+  position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%);
+  width: 52px; height: 52px; min-height: 0;
+  z-index: 3;
+  border-radius: 50%;
+  background: var(--surface); color: var(--key);
+  border: 2px solid var(--key); font-size: 22px; font-weight: 700;
+  box-shadow: 0 0 0 4px var(--ground), 0 6px 14px -6px rgb(30 86 49 / .5);
   display: flex; align-items: center; justify-content: center;
   transition: transform 120ms ease-out;
 }
-.trip-swap:active { transform: scale(.92) rotate(180deg); }
+.trip-swap:active { transform: translateY(-50%) scale(.92) rotate(180deg); }
 .trip-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
 .trip-pts { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
 .trip-pts .arr { color: var(--quiet); font-weight: 600; margin: 0 4px; }
@@ -756,10 +789,10 @@ html.bigtext .res-row { font-size: 17px; min-height: 54px; }
 html.bigtext .res-row .res-sub { font-size: 14px; }
 html.bigtext .primary { font-size: 18px; min-height: 54px; }
 html.bigtext .chip { font-size: 16.5px; min-height: 46px; padding: 0 16px; }
-html.bigtext .trip-field { min-height: 60px; }
-html.bigtext .trip-field .tf-label { font-size: 13px; }
-html.bigtext .trip-field .tf-val { font-size: 17px; }
-html.bigtext .trip-swap { width: 48px; min-height: 48px; font-size: 22px; }
+html.bigtext .trip-field { min-height: 112px; }
+html.bigtext .trip-field .tf-label { font-size: 20px; }
+html.bigtext .trip-field .tf-val { font-size: 28px; }
+html.bigtext .trip-swap { width: 56px; height: 56px; min-height: 0; font-size: 24px; }
 html.bigtext .trip-pts { font-size: 21px; }
 html.bigtext .trip-clear, html.bigtext .df-active button { font-size: 14.5px; min-height: 46px; }
 html.bigtext .df-active, html.bigtext .tripnote, html.bigtext .notice { font-size: 15.5px; }
@@ -884,6 +917,21 @@ html.bigtext .is-lead { font-size: 17px; }
 html.bigtext .is-steps li { font-size: 19px; }
 html.bigtext .is-steps .is-sub, html.bigtext .is-note { font-size: 15px; }
 html.bigtext .is-kakao { font-size: 16px; }
+
+/* ── 초소형 화면(≤340px): 출발/도착 카드 문구가 말줄임 없이 한 줄에 들어오도록 ── */
+@media (max-width: 340px) {
+  .trip-field { padding: 12px 66px 12px 12px; gap: 10px; }
+  .trip-field .tf-label { width: 52px; height: 52px; border-radius: 14px; font-size: 16px; }
+  .trip-field .tf-val { font-size: 21px; }
+  .trip-swap { right: 10px; width: 46px; height: 46px; font-size: 20px; }
+  html.bigtext .trip-field .tf-val { font-size: 23px; }
+}
+/* ── 데스크톱(지도 접힘 · 패널 최대 760px): 출발/도착 카드는 다른 첫 화면 요소와 같은 폭을 유지하고
+      글씨 왼쪽 · 교환 버튼 오른쪽 정렬만 그대로 지킨다 ── */
+@media (min-width: 861px) {
+  body.map-collapsed .trip-field { padding-right: 84px; }
+  body.map-collapsed .trip-swap { right: 20px; }
+}
 </style>
 </head>
 <body class="map-collapsed">
@@ -916,12 +964,12 @@ html.bigtext .is-kakao { font-size: 16px; }
     <div class="tripbar" id="tripbar" aria-label="출발지와 도착지로 노선 찾기">
       <button type="button" class="trip-field" id="tripFromBtn" data-pick="from" aria-label="출발지 선택">
         <span class="tf-label">출발</span>
-        <span class="tf-val" id="tripFromVal">출발지를 고르세요</span>
+        <span class="tf-val" id="tripFromVal">어디서 타세요?</span>
       </button>
       <button class="trip-swap" id="tripSwapBtn" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지·도착지 바꾸기">⇄</button>
       <button type="button" class="trip-field" id="tripToBtn" data-pick="to" aria-label="도착지 선택">
         <span class="tf-label">도착</span>
-        <span class="tf-val" id="tripToVal">어디로 가시나요?</span>
+        <span class="tf-val" id="tripToVal">어디로 가세요?</span>
       </button>
     </div>
 
@@ -2075,8 +2123,8 @@ html.bigtext .is-kakao { font-size: 16px; }
     if (globalSearchBox) globalSearchBox.hidden = picking;
     if (nearBtn) nearBtn.hidden = picking;
     if (areaChipsEl) areaChipsEl.hidden = picking;
-    if (tripFromVal) tripFromVal.textContent = trip.from ? trip.from.name : '출발지를 고르세요';
-    if (tripToVal) tripToVal.textContent = trip.to ? trip.to.name : '어디로 가시나요?';
+    if (tripFromVal) tripFromVal.textContent = trip.from ? trip.from.name : '어디서 타세요?';
+    if (tripToVal) tripToVal.textContent = trip.to ? trip.to.name : '어디로 가세요?';
     var fb = document.getElementById('tripFromBtn'), tb = document.getElementById('tripToBtn');
     if (fb) fb.classList.toggle('set', !!trip.from);
     if (tb) tb.classList.toggle('set', !!trip.to);
