@@ -1439,15 +1439,72 @@ body.view-trip #cleanMoreBtn,
 body.view-trip #cleanMorePanel,
 body.view-trip .clean-foot,
 body.view-trip #view .trip-summary { display: none !important; }
-body.view-trip #tripbar { margin: 10px 14px 6px; }
-body.view-trip .trip-actions { margin: -2px 14px 8px; }
-body.view-trip #view { padding-top: 0; }
-body.view-trip #view .fav-row-head { margin-bottom: 8px; }
-html.bigtext body.view-trip #tripbar { margin-top: 12px; }
+body.view-trip { --trip-tool-h: 42px; }
+html.bigtext body.view-trip { --trip-tool-h: 48px; }
 @media (max-width: 860px) {
   /* 지도(출발·도착 마커·점선)는 유지하되 34dvh로 다듬어 결과 카드가 첫 화면에 넉넉히 보이게 */
   body.view-trip .mapwrap { height: 34dvh; min-height: 200px; }
 }
+
+/* 결과 화면 출발·도착 한 줄 컴팩트 바 — [출발 정류장] [⇄] [도착 정류장] (높이 48px)
+   왼쪽 칸 = 출발(openPicker('from')), 오른쪽 칸 = 도착(openPicker('to')), 가운데 ⇄ = 스왑.
+   큰 초록 알약 라벨과 개별 × 는 이 한 줄 모드에서만 숨긴다(개별 해제는 칸 탭 → 선택 해제, 전체는 아래 전체 초기화).
+   일반 홈(clean-home)의 두 줄 78px 카드·라벨·×는 그대로 둔다. */
+body.view-trip #tripbar {
+  display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: center; gap: 6px;
+  margin: 10px 14px 0;
+}
+body.view-trip #tripbar .trip-row { width: 100%; min-width: 0; }
+body.view-trip #tripbar .trip-field {
+  min-height: 48px; padding: 0 10px; gap: 0;
+  border-radius: 14px; justify-content: center;
+  box-shadow: 0 2px 6px rgba(31,95,67,.05);
+}
+body.view-trip #tripbar .trip-row.has-x .trip-field { padding-right: 10px; }
+body.view-trip #tripbar .trip-field .tf-label,
+body.view-trip #tripbar .trip-x { display: none; }
+body.view-trip #tripbar .trip-field .tf-val {
+  flex: 0 1 auto; min-width: 0; font-size: 15.5px; font-weight: 800;
+  text-align: center; letter-spacing: -0.02em;
+}
+body.view-trip #tripbar .trip-swap {
+  position: static; transform: none; justify-self: center;
+  width: 34px; height: 34px; min-height: 0; font-size: 15px;
+  box-shadow: 0 2px 8px -4px rgb(30 86 49 / .45);
+}
+body.view-trip #tripbar .trip-swap:active { transform: scale(.92) rotate(180deg); }
+html.bigtext body.view-trip #tripbar { margin-top: 12px; }
+html.bigtext body.view-trip #tripbar .trip-field { min-height: 54px; }
+html.bigtext body.view-trip #tripbar .trip-field .tf-val { font-size: 17px; }
+html.bigtext body.view-trip #tripbar .trip-swap { width: 40px; height: 40px; font-size: 18px; }
+
+/* ★ 즐겨찾기 · 전체 초기화 한 줄 2열 정렬 (42px · 8px 간격)
+   #tripActions(전체 초기화, 오른쪽 열)는 흐름을 유지하고, #view 안 .fav-row-head(★ 즐겨찾기)를
+   같은 높이만큼 음수 위 여백으로 끌어올려 정확히 같은 Y좌표 한 줄에 나란히 둔다.
+   두 버튼 모두 (패널 − 좌우 14px − 8px 간격)의 절반인 calc(50% - 4px) 너비로 50:50 정렬. */
+body.view-trip .trip-actions {
+  display: flex; justify-content: flex-end; align-items: stretch;
+  height: var(--trip-tool-h); margin: 8px 14px 0;
+}
+body.view-trip .trip-actions .trip-reset {
+  width: calc(50% - 4px); height: var(--trip-tool-h); min-height: var(--trip-tool-h);
+  padding: 0 10px; border-radius: 14px; font-size: 13px;
+}
+body.view-trip #view { padding-top: 0; }
+body.view-trip #view .fav-row-head {
+  align-items: stretch; flex-wrap: nowrap;
+  width: calc(100% + 8px); height: var(--trip-tool-h);
+  margin: calc(-1 * var(--trip-tool-h)) 0 10px -4px;
+  pointer-events: none; /* 컨테이너는 오른쪽 절반(전체 초기화) 위를 막지 않는다 */
+}
+body.view-trip #view .fav-row-head .fav-toggle {
+  width: calc(50% - 4px); height: var(--trip-tool-h); min-height: var(--trip-tool-h);
+  padding: 0 10px; border-radius: 14px; font-size: 13px;
+  pointer-events: auto;
+}
+html.bigtext body.view-trip .trip-actions .trip-reset,
+html.bigtext body.view-trip #view .fav-row-head .fav-toggle { font-size: 15px; }
 @media (min-width: 861px) {
   body.view-trip #tripbar { margin-top: 12px; }
 }
@@ -3448,8 +3505,8 @@ html.bigtext .pick-toast { font-size: 15px; }
     var directRouteCount = directRouteIds.length;
     var html = '<div class="trip-summary"><span class="trip-pts">' + esc(from.name) + '<span class="arr">→</span>' + esc(to.name) + '</span>' +
       '<button type="button" class="trip-clear" data-trip-clear>초기화</button></div>';
-    html += '<div class="fav-row-head">' + favToggleHtml(favOfTrip(from, to)) +
-      '<span class="fav-note">이 구간을 홈에 바로가기로 저장해요</span></div>';
+    // 결과 화면에서는 즐겨찾기 안내 멘트를 빼고 버튼만 남김(정류장 상세의 안내는 유지)
+    html += '<div class="fav-row-head">' + favToggleHtml(favOfTrip(from, to)) + '</div>';
     if (from.type === 'area' || to.type === 'area') {
       var note = [];
       if (from.type === 'area') note.push('출발 ' + from.name + ' 권역의 아무 정류장');
