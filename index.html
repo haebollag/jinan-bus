@@ -4114,7 +4114,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     nearBtn.textContent = '위치 확인 중…';
     navigator.geolocation.getCurrentPosition(onGeoOk, onGeoErr, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   });
-  function resetNearBtn() { nearBtn.disabled = false; nearBtn.textContent = '📍 내 주변 정류장 찾기'; }
+  function resetNearBtn() { nearBtn.disabled = false; nearBtn.textContent = '📍 내 주변 정류장'; }
   function showNearNotice(msg) { nearNotice.textContent = msg; nearNotice.hidden = false; }
   function onGeoErr(err) {
     resetNearBtn();
@@ -4132,7 +4132,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     state.history.push(state.view);
     state.near = { list: list, lat: lat, lng: lng };
     state.view = { type: 'near' };
-    renderNear(list, lat, lng);
+    render();
   }
   function renderNear(list, lat, lng) {
     var html = '<button type="button" class="back" data-back>← 뒤로</button>';
