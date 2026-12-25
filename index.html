@@ -979,6 +979,8 @@ html.bigtext .place-stop .ps-dist { font-size: 14px; }
 .is-kakao .is-kakao-ico { flex: none; }
 .is-note { margin: 0 0 14px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
 .install-close { width: 100%; min-height: 52px; border-radius: var(--radius-s); background: var(--key); color: var(--on-key); font-size: 17px; font-weight: 800; }
+.install-never { width: 100%; min-height: 40px; margin: 0 0 6px; border: 0; background: transparent; color: var(--quiet); font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.install-never:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus, rgba(30,86,49,.35)); border-radius: 10px; }
 html.bigtext .install-bar { font-size: 15px; }
 html.bigtext .install-btn { font-size: 15.5px; min-height: 48px; }
 html.bigtext .install-sheet-panel h2 { font-size: 25px; }
@@ -1634,6 +1636,7 @@ html.bigtext .pick-toast { font-size: 15px; }
     </ol>
     <p class="is-note" id="installSheetOpenHint" hidden>카카오톡 같은 앱 안에서 여셨다면 ‘Safari로 열기’를 먼저 눌러 주세요.</p>
     <p class="is-note" id="installSheetNote">안드로이드 크롬·엣지·삼성 인터넷에서는 버튼을 누르면 설치 창이 바로 뜨는 경우가 많아요.</p>
+    <button type="button" class="install-never" id="installSheetNever">다시 보지 않기</button>
     <button type="button" class="install-close" id="installSheetClose" data-install-close>확인했어요</button>
   </div>
 </div>
@@ -4420,11 +4423,14 @@ html.bigtext .pick-toast { font-size: 15px; }
     if (map && map.invalidateSize) map.invalidateSize();
   });
 
-  /* ── 앱처럼 쓰기 (PWA 설치 버튼 · 안내 시트) ── */
+  /* ── 앱처럼 쓰기 (PWA 설치 버튼 · 플랫폼별 2컷 안내 시트) ── */
   var installBar = document.getElementById('installBar');
   var installAppBtn = document.getElementById('installAppBtn');
   var installSheet = document.getElementById('installSheet');
+  var installNever = document.getElementById('installSheetNever');
   var deferredInstallPrompt = null;
+  var installAccepted = false;
+  var INSTALL_DISMISS_KEY = 'jinan-bus-install-dismissed';
   function isStandaloneMode() {
     try {
       if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) return true;
@@ -4433,56 +4439,82 @@ html.bigtext .pick-toast { font-size: 15px; }
     } catch (e) {}
     return false;
   }
+  function isInstallDismissed() {
+    try { return localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
   function refreshInstallBar() {
     if (!installBar) return;
-    installBar.hidden = isStandaloneMode();
+    var show = !isStandaloneMode() && !installAccepted && (!!deferredInstallPrompt || !isInstallDismissed());
+    installBar.hidden = !show;
   }
   function openInstallSheet() {
     if (!installSheet) return;
     installSheet.hidden = false;
     var nav = window.navigator || {};
     var ua = nav.userAgent || '';
-    var ios = /iphone|ipad|ipod/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+    var ios = /iphone|ipad|ipod/i.test(ua) || (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
+    var android = /android/i.test(ua);
     var kakao = /kakaotalk/i.test(ua);
-    // 아이폰 크롬(CriOS)은 주소창이 화면 위에 있고 공유 버튼이 주소창 오른쪽 옆에 있어 사파리와 안내가 다르다.
-    var iosChrome = ios && !kakao && /crios/i.test(ua);
-    var lead = document.getElementById('installSheetLead');
-    if (lead) {
-      lead.textContent = iosChrome ? '아이폰 크롬에서는 아래 두 단계면 돼요.'
-        : ios ? '아이폰 사파리에서는 아래 두 단계면 돼요.'
-        : '아이폰 사파리는 아래 두 단계, 그 밖의 브라우저는 메뉴의 ‘홈 화면에 추가·앱 설치’를 이용하세요.';
-    }
-    var step1 = document.getElementById('installStep1');
-    var step1Sub = document.getElementById('installStep1Sub');
-    var step2 = document.getElementById('installStep2');
-    var step2Sub = document.getElementById('installStep2Sub');
-    if (iosChrome) {
-      if (step1) step1.innerHTML = '화면 오른쪽 위 주소창 옆 <span class="is-share">📤 공유</span> 버튼을 누르세요.';
-      if (step1Sub) step1Sub.textContent = '크롬 주소창 오른쪽의 공유 버튼이에요.';
-      if (step2) step2.innerHTML = '메뉴를 아래로 내려 <span class="is-add">홈 화면에 추가</span>를 누르세요.';
-      if (step2Sub) step2Sub.textContent = '항목이 안 보이면 ‘Safari로 열기’로 연 뒤 추가해도 돼요.';
+    var samsung = /samsungbrowser/i.test(ua);
+    var iosChrome = ios && /crios/i.test(ua);
+    var iosFirefox = ios && /fxios/i.test(ua);
+    var lead = '아이폰 사파리에서는 아래 두 단계면 돼요.';
+    var s1 = '공유(□↑) 버튼을 누르세요.';
+    var s1s = '사파리 주소창 근처의 공유 버튼이에요.';
+    var s2 = '메뉴에서 ‘홈 화면에 추가’를 누르세요.';
+    var s2s = '메뉴를 아래로 내리면 있어요. ‘추가’를 누르면 끝!';
+    var note = '이미 홈 화면에 추가한 앱이 있으면 이 버튼은 자동으로 숨겨져요.';
+    if (ios) {
+      if (iosChrome) {
+        lead = '아이폰 크롬에서는 아래 두 단계면 돼요.';
+        s1 = '주소창 옆 공유 버튼을 누르세요.'; s1s = '크롬 주소창 오른쪽의 공유 버튼이에요.';
+        s2 = '메뉴를 아래로 내려 ‘홈 화면에 추가’를 누르세요.'; s2s = '항목이 안 보이면 ‘Safari로 열기’로 연 뒤 추가해도 돼요.';
+      } else if (iosFirefox) {
+        lead = '아이폰 파이어폭스에서는 아래 두 단계면 돼요.';
+        s1 = '공유 버튼을 누르세요.'; s1s = '주소창 옆 공유 버튼이에요.';
+        s2 = '‘홈 화면에 추가’를 누르세요.'; s2s = '메뉴를 아래로 내리면 있어요.';
+      }
+    } else if (android) {
+      if (samsung) {
+        lead = '삼성 인터넷에서는 아래 두 단계면 돼요.';
+        s1 = '오른쪽 위 ≡ 메뉴를 누르세요.'; s1s = '주소창 오른쪽의 세 줄(≡) 메뉴예요.';
+        s2 = '‘홈 화면에 추가’를 누르세요.'; s2s = '‘앱 설치’라고 적혀 있을 수도 있어요.';
+      } else {
+        lead = '안드로이드 크롬·엣지에서는 아래 두 단계면 돼요.';
+        s1 = '오른쪽 위 ⋮ 메뉴를 누르세요.'; s1s = '엣지·일부 브라우저는 ≡ 또는 … 로 보여요.';
+        s2 = '‘앱 설치’ 또는 ‘홈 화면에 추가’를 누르세요.'; s2s = '목록을 내리면 있어요.';
+      }
+      note = '브라우저마다 메뉴 이름이 조금씩 달라요. ‘홈 화면에 추가’ 또는 ‘앱 설치’를 찾아 주세요.';
     } else {
-      if (step1) step1.innerHTML = '화면 아래 <span class="is-share">📤 공유</span> 버튼을 누르세요.';
-      if (step1Sub) step1Sub.textContent = '사파리 주소창 아래의 공유 버튼이에요.';
-      if (step2) step2.innerHTML = '메뉴에서 <span class="is-add">홈 화면에 추가</span>를 누르세요.';
-      if (step2Sub) step2Sub.innerHTML = '오른쪽으로 넘기면 ‘홈 화면에 추가’가 있어요. <b>추가</b>를 누르면 끝!';
+      lead = 'PC 브라우저에서는 아래 두 단계면 돼요.';
+      s1 = '주소창 오른쪽의 설치 아이콘을 누르세요.'; s1s = '아이콘이 없으면 ⋮ 메뉴를 여세요.';
+      s2 = '‘앱 설치’를 누르세요.'; s2s = 'Chrome·Edge는 메뉴의 ‘저장 및 공유 → 앱 설치’로도 돼요.';
+      note = 'PC에서는 주소창 오른쪽 설치 아이콘 또는 ⋮ 메뉴의 ‘앱 설치’를 눌러도 돼요.';
     }
-    // 카카오톡 인앱 브라우저에서는 사파리 공유 메뉴가 없어 ‘Safari로 열기’가 먼저다.
-    // 아이폰 크롬은 2단계 보조 안내에 ‘Safari로 열기’가 들어가므로 중복 한 줄은 숨긴다.
+    var set = function (id, txt) { var n = document.getElementById(id); if (n) n.textContent = txt; };
+    set('installSheetLead', lead);
+    set('installStep1', s1); set('installStep1Sub', s1s);
+    set('installStep2', s2); set('installStep2Sub', s2s);
+    set('installSheetNote', note);
     var openHint = document.getElementById('installSheetOpenHint');
-    if (openHint) openHint.hidden = !ios || kakao || iosChrome;
+    if (openHint) openHint.hidden = true;
     var kakaoNote = document.getElementById('installSheetKakao');
     if (kakaoNote) kakaoNote.hidden = !kakao;
     var kakaoTxt = document.getElementById('installSheetKakaoTxt');
     if (kakaoTxt) {
       kakaoTxt.textContent = ios
-        ? '카카오톡에서 여셨다면 아래 메뉴에서 ‘Safari로 열기’를 먼저 눌러 주세요.'
-        : '카카오톡에서 여셨다면 메뉴에서 ‘Chrome으로 열기’를 먼저 눌러 주세요.';
+        ? '카카오톡에서 여셨다면 오른쪽 위 ⋯ 메뉴에서 ‘Safari로 열기’를 먼저 눌러 주세요.'
+        : '카카오톡에서 여셨다면 오른쪽 위 ⋯ 메뉴에서 ‘Chrome으로 열기’(또는 ‘다른 브라우저로 열기’)를 먼저 눌러 주세요.';
     }
     var cb = document.getElementById('installSheetClose');
     if (cb && cb.focus) { try { cb.focus(); } catch (e) {} }
   }
   function closeInstallSheet() { if (installSheet) installSheet.hidden = true; }
+  function dismissInstallForever() {
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch (e) {}
+    closeInstallSheet();
+    refreshInstallBar();
+  }
   refreshInstallBar();
   window.addEventListener('beforeinstallprompt', function (e) {
     if (e && e.preventDefault) e.preventDefault();
@@ -4491,8 +4523,9 @@ html.bigtext .pick-toast { font-size: 15px; }
   });
   window.addEventListener('appinstalled', function () {
     deferredInstallPrompt = null;
-    if (installBar) installBar.hidden = true;
+    installAccepted = true;
     closeInstallSheet();
+    refreshInstallBar();
   });
   if (installAppBtn) installAppBtn.addEventListener('click', function () {
     if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === 'function') {
@@ -4504,14 +4537,16 @@ html.bigtext .pick-toast { font-size: 15px; }
         var choice = p.userChoice;
         if (choice && typeof choice.then === 'function') {
           choice.then(function (c) {
-            if (c && c.outcome === 'accepted' && installBar) installBar.hidden = true;
-          }).catch(function () {});
-        }
-      } catch (err) { openInstallSheet(); }
+            if (c && c.outcome === 'accepted') installAccepted = true;
+            refreshInstallBar();
+          }).catch(function () { refreshInstallBar(); });
+        } else refreshInstallBar();
+      } catch (err) { refreshInstallBar(); openInstallSheet(); }
     } else {
       openInstallSheet();
     }
   });
+  if (installNever) installNever.addEventListener('click', dismissInstallForever);
   if (installSheet) installSheet.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-install-close]') : null;
     if (t) closeInstallSheet();
