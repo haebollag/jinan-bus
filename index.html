@@ -1529,6 +1529,27 @@ html.bigtext body.view-trip #view .fav-row-head .fav-toggle { font-size: 15px; }
 .chip.is-same { opacity: .5; }
 html.bigtext .pick-from-badge { font-size: 15px; }
 html.bigtext .pick-toast { font-size: 15px; }
+
+/* ── 진안 포털로 돌아가기 — 히어로 최상단 좌측의 가벼운 반투명 필 ── */
+.portal-link {
+  display: inline-flex; align-items: center; align-self: flex-start; gap: 2px;
+  margin: 8px 0 0 16px; height: 24px; padding: 0 9px 0 5px;
+  border-radius: 999px; text-decoration: none; white-space: nowrap; line-height: 1;
+  background: rgb(255 255 255 / .72); border: 1px solid rgb(31 95 67 / .18);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--quiet); font-size: 11.5px; font-weight: 800; letter-spacing: -.01em;
+  box-shadow: 0 1px 4px rgb(30 42 31 / .08);
+}
+.portal-link svg { width: 12px; height: 12px; flex: none; }
+.portal-link:hover { background: #fff; color: var(--key); }
+.portal-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(31 95 67 / .35); }
+/* 상세 화면 컴팩트 헤더에서는 숨김(이미 ← 뒤로가 있음) */
+.hero.compact .portal-link { display: none; }
+/* 접힌 첫 화면: 큰 히어로(320px) 안에서만 위촉을 더해 히어로 높이는 그대로 둔다 */
+body.clean-home:not(.clean-more-open) #homeHero .portal-link { margin: 10px 0 0 18px; }
+body.clean-home:not(.clean-more-open) #homeHero .top { padding-top: 4px; }
+body.clean-home.clean-more-open #homeHero .portal-link { margin: 6px 0 0 14px; }
+body.clean-home.clean-more-open #homeHero .top { padding-top: 2px; }
 </style>
 </head>
 <body class="map-collapsed">
@@ -1538,6 +1559,7 @@ html.bigtext .pick-toast { font-size: 15px; }
       <img class="hero-art" src="hero-jinan.webp?v=clay2" alt="" width="1100" height="472" decoding="async">
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-inner">
+        <a class="portal-link" href="https://jin-an.kr" aria-label="진안 포털로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>진안 포털</a>
         <header class="top">
           <img class="brand-bus" src="icons/icon-192.png" alt="진안 버스" width="44" height="44">
           <h1 id="homeTitle" role="button" tabindex="0" aria-label="진안 버스 홈으로 가기" title="홈으로 가기">진안 버스</h1>
