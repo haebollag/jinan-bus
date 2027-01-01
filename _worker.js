@@ -9,6 +9,9 @@
 
 const CITY_CODE = '35320';
 const TAGO_ENDPOINT = 'https://apis.data.go.kr/1613000/ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList';
+// TAGO 호출 상한(ms). 8초로 두면 Cloudflare 엣지가 먼저 끊어 순수 `error code: 502`가 나가므로
+// 4.5초 안에 끊고 JSON(ok:false)을 정상 반환해 프런트가 시간표 기준으로 바로 넘어가게 한다.
+const TAGO_TIMEOUT_MS = 4500;
 const KAKAO_ENDPOINT = 'https://dapi.kakao.com/v2/local/search/keyword.json';
 const KAKAO_CENTER_X = '127.4248';
 const KAKAO_CENTER_Y = '35.7917';
@@ -72,10 +75,14 @@ async function handleArrivals(request, env) {
   const upstream = `${TAGO_ENDPOINT}?serviceKey=${serviceKey}&_type=json&cityCode=${CITY_CODE}` +
     `&nodeId=${encodeURIComponent(nodeId)}&numOfRows=30&pageNo=1`;
 
+  // 타임아웃은 응답 헤더뿐 아니라 본문(text) 읽기까지 포함해 전체 TAGO 호출에 건다.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TAGO_TIMEOUT_MS);
   try {
-    const res = await fetchWithTimeout(upstream, {
-      headers: { 'User-Agent': 'jinan-bus-web/1.0', 'Accept': 'application/json' }
-    }, 8000);
+    const res = await fetch(upstream, {
+      headers: { 'User-Agent': 'jinan-bus-web/1.0', 'Accept': 'application/json' },
+      signal: controller.signal
+    });
     if (!res.ok) return jsonResponse(502, { ok: false, error: `TAGO HTTP ${res.status}` });
 
     const text = await res.text();
@@ -117,7 +124,18 @@ async function handleArrivals(request, env) {
     });
   } catch (err) {
     const aborted = err && (err.name === 'AbortError' || err.name === 'TimeoutError');
-    return jsonResponse(502, { ok: false, error: aborted ? 'TAGO 응답 시간 초과' : 'TAGO 호출 실패' });
+    if (aborted) {
+      return jsonResponse(502, {
+        ok: false,
+        code: 'TAGO_TIMEOUT',
+        error: 'TAGO 응답 시간 초과',
+        timeoutMs: TAGO_TIMEOUT_MS,
+        fallback: 'scheduled'
+      });
+    }
+    return jsonResponse(502, { ok: false, code: 'TAGO_ERROR', error: 'TAGO 호출 실패', fallback: 'scheduled' });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
