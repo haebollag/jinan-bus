@@ -151,7 +151,7 @@ TAGO_API_KEY=<서비스키> npx @azure/static-web-apps-cli start \
 ```
 - `nodeId`는 `data.js`의 정류장 `id` 값(예: `TSB313000583`)입니다.
 - TAGO가 0대를 응답하면 `totalCount: 0, arrivals: []` → 프런트가 `시간표 기준`으로 표시합니다.
-- TAGO 호출은 4.5초(`TAGO_TIMEOUT_MS = 4500`) 상한을 두고, 오류/타임아웃 시 `502 { ok:false, code:'TAGO_TIMEOUT'|"TAGO_ERROR", error, fallback:'scheduled' }` JSON을 정상 반환합니다(예전 8초 상한은 Cloudflare 엣지가 먼저 끊어 `error code: 502` 평문이 나갔음). → 프런트가 시간표 기준으로 표시합니다.
+- TAGO 호출은 4.5초(`TAGO_TIMEOUT_MS = 4500`) 상한을 두고, 오류/타임아웃 시 **HTTP 200 + `{ ok:false, source:'TAGO', code:'TAGO_TIMEOUT'|'TAGO_ERROR'|'TAGO_HTTP'|'TAGO_PARSE'|'TAGO_RESULT', error, fallback:'scheduled' }`** JSON을 정상 반환합니다. → 프런트가 시간표 기준으로 표시합니다. (예전 8초 상한은 엣지가 먼저 끊었고, Cloudflare 커스텀 도메인은 5xx 본문을 자체 `error code: 502` 평문으로 바꿔 `api/arrivals` 5회 중 4회가 JSON 대신 16B 평문 502로 떨어졌음)
 - 키는 서버(환경 변수)에만 있고 브라우저로 내려가지 않습니다.
 
 ## 참고 / 주의

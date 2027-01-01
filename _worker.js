@@ -40,6 +40,20 @@ function optionsResponse() {
   });
 }
 
+// TAGO 업스트림 실패(타임아웃·오류·해석 실패) 응답.
+// Cloudflare 커스텀 도메인(bus.jin-an.kr)은 워커가 돌려준 5xx 본문을 지 않고 자체 `error code: 502`
+// 평문으로 바꿔 버린다(pages.dev 에서는 그대로 통과). 프런트 fetchArrivals()는 HTTP 200 이어도
+// json.ok === false 면 `offline`(시간표 기준)으로 내려가므로, 200 + ok:false JSON 으로 돌려준다.
+function tagoFail(code, error, extra) {
+  return jsonResponse(200, Object.assign({
+    ok: false,
+    source: 'TAGO',
+    code,
+    error,
+    fallback: 'scheduled'
+  }, extra || {}));
+}
+
 function asArray(v) {
   if (!v) return [];
   return Array.isArray(v) ? v : [v];
@@ -83,7 +97,7 @@ async function handleArrivals(request, env) {
       headers: { 'User-Agent': 'jinan-bus-web/1.0', 'Accept': 'application/json' },
       signal: controller.signal
     });
-    if (!res.ok) return jsonResponse(502, { ok: false, error: `TAGO HTTP ${res.status}` });
+    if (!res.ok) return tagoFail('TAGO_HTTP', `TAGO HTTP ${res.status}`, { upstreamStatus: res.status });
 
     const text = await res.text();
     let data;
@@ -92,12 +106,12 @@ async function handleArrivals(request, env) {
     } catch (e) {
       // XML 오류 응답(키 오류 등)이 오면 여기로 온다.
       const m = /<returnAuthMsg>(.*?)<\/returnAuthMsg>/.exec(text) || /<resultMsg>(.*?)<\/resultMsg>/.exec(text);
-      return jsonResponse(502, { ok: false, error: m ? m[1] : 'TAGO 응답을 해석하지 못했습니다.' });
+      return tagoFail('TAGO_PARSE', m ? m[1] : 'TAGO 응답을 해석하지 못했습니다.');
     }
 
     const header = (data && data.response && data.response.header) || {};
     if (String(header.resultCode) !== '00') {
-      return jsonResponse(502, { ok: false, error: header.resultMsg || 'TAGO 오류', code: header.resultCode });
+      return tagoFail('TAGO_RESULT', header.resultMsg || 'TAGO 오류', { tagoCode: String(header.resultCode || '') });
     }
     const body = (data.response && data.response.body) || {};
     const items = asArray(body.items && body.items.item);
@@ -124,16 +138,8 @@ async function handleArrivals(request, env) {
     });
   } catch (err) {
     const aborted = err && (err.name === 'AbortError' || err.name === 'TimeoutError');
-    if (aborted) {
-      return jsonResponse(502, {
-        ok: false,
-        code: 'TAGO_TIMEOUT',
-        error: 'TAGO 응답 시간 초과',
-        timeoutMs: TAGO_TIMEOUT_MS,
-        fallback: 'scheduled'
-      });
-    }
-    return jsonResponse(502, { ok: false, code: 'TAGO_ERROR', error: 'TAGO 호출 실패', fallback: 'scheduled' });
+    if (aborted) return tagoFail('TAGO_TIMEOUT', 'TAGO 응답 시간 초과', { timeoutMs: TAGO_TIMEOUT_MS });
+    return tagoFail('TAGO_ERROR', 'TAGO 호출 실패');
   } finally {
     clearTimeout(timer);
   }
